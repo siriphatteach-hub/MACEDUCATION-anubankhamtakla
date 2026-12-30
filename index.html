@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAC System — โรงเรียนอนุบาลคำตากล้า (รหัส 6 หลัก • 100 ข้อ)</title>
+  <title>MAC System — โรงเรียนอนุบาลคำตากล้า</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -42,6 +42,14 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   <!-- ==================== LOGIN SCREEN ==================== -->
+  <!-- Session Restore Overlay -->
+  <div id="sessionRestoreOverlay" class="hidden fixed inset-0 z-50 bg-[#0F2D59]/95 flex flex-col items-center justify-center text-white gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-sky-400/20 border border-sky-300/30 flex items-center justify-center animate-pulse">
+      <i data-lucide="compass" class="w-7 h-7 text-sky-300"></i>
+    </div>
+    <p class="text-sm font-semibold">กำลังกู้คืนเซสชันและโหลดหน้าเดิม...</p>
+  </div>
+
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0F2D59] via-[#163d75] to-[#0B1F3F]">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
       <div class="text-center space-y-1.5">
@@ -49,7 +57,7 @@
           <i data-lucide="compass" class="w-8 h-8"></i>
         </div>
         <h1 class="text-2xl font-bold text-[#0F2D59]">โรงเรียนอนุบาลคำตากล้า</h1>
-        <p class="text-sm text-slate-500">Master Academic Compass • รหัส 6 หลัก • สูงสุด 100 ข้อ</p>
+        <p class="text-sm text-slate-500">Master Academic Compass</p>
       </div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
@@ -102,12 +110,17 @@
           </div>
         </div>
 
-        <div class="px-4 py-3 m-3 rounded-xl bg-white/10 border border-white/10 space-y-1">
-          <div id="sidebarUserName" class="font-bold text-sm truncate">-</div>
-          <div class="flex items-center justify-between text-[11px] text-sky-200">
-            <span id="sidebarUserRole">-</span>
-            <span id="sidebarHomeroom" class="px-1.5 py-0.5 rounded bg-sky-500/30 hidden"></span>
+        <div class="px-4 py-3 m-3 rounded-xl bg-white/10 border border-white/10 space-y-2">
+          <div class="space-y-1">
+            <div id="sidebarUserName" class="font-bold text-sm truncate">-</div>
+            <div class="flex items-center justify-between text-[11px] text-sky-200">
+              <span id="sidebarUserRole">-</span>
+              <span id="sidebarHomeroom" class="px-1.5 py-0.5 rounded bg-sky-500/30 hidden"></span>
+            </div>
           </div>
+          <button id="btnLogout" type="button" class="w-full py-1.5 px-2.5 rounded-lg bg-white/10 hover:bg-rose-500/85 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors border border-white/10">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>ออกจากระบบ / สลับผู้ใช้</span>
+          </button>
         </div>
 
         <div class="px-3 mb-2">
@@ -145,11 +158,7 @@
         </nav>
       </div>
 
-      <div class="p-4 border-t border-white/10">
-        <button id="btnLogout" type="button" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-rose-500/80 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-          <i data-lucide="log-out" class="w-4 h-4"></i><span>ออกจากระบบ / สลับผู้ใช้</span>
-        </button>
-      </div>
+
     </aside>
 
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
@@ -162,9 +171,22 @@
             <p class="text-sm text-slate-600">โรงเรียนอนุบาลคำตากล้า — ครูผู้สอนกำหนดตัวชี้วัดและเฉลยเองได้ ระบบฝังเฉลยลงบาร์โค้ด 4 มุมอัตโนมัติ</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="btnOpenMySheetLibrary" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-violet-50 border border-violet-300 text-violet-900 text-sm font-semibold hover:bg-violet-100 shadow-sm">
+              <i data-lucide="folder-open" class="w-4 h-4 text-violet-700"></i>
+              <span>คลังกระดาษคำตอบของฉัน</span>
+              <span id="mySheetLibraryCountBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-violet-600 text-white">0</span>
+            </button>
             <button id="btnDownloadSheet" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 shadow-sm"><i data-lucide="download" class="w-4 h-4"></i><span>ดาวน์โหลด PNG</span></button>
             <button id="btnPrintSheet" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F2D59] text-white text-sm font-medium hover:bg-[#163c73] shadow-sm"><i data-lucide="printer" class="w-4 h-4"></i><span>พิมพ์กระดาษคำตอบ</span></button>
           </div>
+        </div>
+
+        <div id="editingExamBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900">
+            <i data-lucide="pencil-line" class="w-4 h-4 text-amber-700 flex-shrink-0"></i>
+            <span id="editingExamBannerText" class="font-semibold"></span>
+          </div>
+          <button id="btnCancelEditingExam" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">สร้างชุดใหม่แทน</button>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -377,13 +399,6 @@
           <div class="xl:col-span-7 space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
               <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
-                  <input id="toggleAutoSaveFastScan" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-                  <span>โหมดตรวจต่อเนื่อง (บันทึกอัตโนมัติเมื่อผ่าน 100% ไม่มีข้อว่าง/ฝนซ้ำ)</span>
-                </label>
-                <span id="fastScanSessionCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-emerald-800 border border-emerald-200">ตรวจแล้วรอบนี้: 0 แผ่น</span>
-              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button id="btnOpenCamera" type="button" class="py-3 px-4 rounded-xl bg-[#0F2D59] hover:bg-[#163c73] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm">
                   <i data-lucide="camera" class="w-4 h-4"></i><span>เปิดกล้องถ่ายกระดาษคำตอบ</span>
@@ -412,17 +427,46 @@
                   <span id="sensitivityValue" class="font-mono text-[#0F2D59]">35%</span>
                 </div>
                 <input id="sensitivitySlider" type="range" min="15" max="65" value="35" class="w-full accent-[#0F2D59]" />
+                <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F2D59] cursor-pointer">
+                      <input id="chkBwHighContrast" type="checkbox" checked class="rounded border-slate-300 text-[#0F2D59] focus:ring-sky-500" />
+                      <span>ปรับภาพเป็นขาว-ดำ คอนทราสสูง (B&amp;W High-Contrast — แยกดินสอจากกระดาษชัดเจน)</span>
+                    </label>
+                    <div id="contrastSliderWrap" class="pl-6">
+                      <div class="flex justify-between text-[11px] font-medium text-slate-600 mb-0.5">
+                        <label for="contrastSlider">ระดับความต่างขาว-ดำ (Contrast Boost)</label>
+                        <span id="contrastValue" class="font-mono text-[#0F2D59] font-semibold">160%</span>
+                      </div>
+                      <input id="contrastSlider" type="range" min="100" max="250" value="160" class="w-full accent-[#0F2D59]" />
+                    </div>
+                  </div>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F2D59] cursor-pointer">
+                    <input id="chkSauvolaLocal" type="checkbox" checked class="rounded border-slate-300 text-[#0F2D59] focus:ring-sky-500" />
+                    <span>ปรับแสงเฉพาะจุด Sauvola / Integral Image (ตัดเงาแขนและเงามือถือพาดกระดาษ)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F2D59] cursor-pointer">
+                    <input id="chkTimingMarkLock" type="checkbox" checked class="rounded border-slate-300 text-[#0F2D59] focus:ring-sky-500" />
+                    <span>ล็อกจุดอ้างอิงทุกบล็อก (Timing Marks ทุก 5 ข้อ &amp; รหัสนักเรียน)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F2D59] cursor-pointer">
+                    <input id="chkPencilAntiGlare" type="checkbox" checked class="rounded border-slate-300 text-[#0F2D59] focus:ring-sky-500" />
+                    <span>โหมดลดแสงสะท้อนดินสอ 2B (Adaptive OMR — แนะนำ)</span>
+                  </label>
+                  <p class="text-[11px] text-slate-500">เคล็ดลับลดเงาสะท้อนดินสอ: ปิดแฟลชกล้อง และเอียงมือถือ ~10–15° หลบหลอดไฟเพดานตรงหัว</p>
+                </div>
               </div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-[#0F2D59] text-sm">ภาพผลการตรวจ (ลากจุดฟ้า 4 มุมปรับละเอียดได้)</span>
+                <span class="font-bold text-[#0F2D59] text-sm">ภาพผลการตรวจ (ลากปรับได้ 8 จุด: 4 มุมฟ้า + 4 กึ่งกลางขอบส้ม)</span>
                 <div class="flex flex-wrap gap-2.5">
                   <span class="text-violet-700 font-medium">■ บาร์โค้ด</span>
-                  <span class="text-emerald-700 font-medium">● ถูก</span>
-                  <span class="text-rose-700 font-medium">● ผิด/ฝนซ้ำ</span>
-                  <span class="text-amber-600 font-medium">● ว่าง</span>
+                  <span class="text-teal-700 font-medium">▪ Timing Mark</span>
+                  <span class="text-emerald-700 font-medium">● ถูก (เขียว)</span>
+                  <span class="text-rose-700 font-medium">● ผิด (แดง)</span>
+                  <span class="text-orange-600 font-medium">● มีปัญหา: ว่าง/ฝนซ้ำ (ส้ม)</span>
                   <span class="text-sky-700 font-medium">○ เฉลย</span>
                 </div>
               </div>
@@ -522,7 +566,14 @@
             <div id="teacherRoomSummaryBars" class="space-y-3"></div>
           </div>
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <h3 class="font-bold text-[#0F2D59] text-base">ตัวชี้วัดเรียงจากอ่อนไปแข็ง (คลิกดูรายชื่อซ่อมเสริม)</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-[#0F2D59] text-base">ตัวชี้วัดเรียงจากอ่อนไปแข็ง (คลิกรายวิชาเพื่อย่อ/ขยาย)</h3>
+              <div id="teacherIndStatusFilters" class="flex flex-wrap gap-1.5 text-[11px]">
+                <button type="button" data-t-ind-filter="ALL" class="t-ind-filter-btn px-2.5 py-1 rounded-full font-semibold bg-[#0F2D59] text-white">ทั้งหมด</button>
+                <button type="button" data-t-ind-filter="CRIT" class="t-ind-filter-btn px-2.5 py-1 rounded-full font-semibold bg-rose-50 text-rose-700 border border-rose-200">วิกฤต &lt;50%</button>
+                <button type="button" data-t-ind-filter="DEV" class="t-ind-filter-btn px-2.5 py-1 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200">ต้องพัฒนา 50–74%</button>
+              </div>
+            </div>
             <div id="teacherIndicatorBars" class="space-y-3"></div>
           </div>
         </div>
@@ -693,13 +744,15 @@
           </div>
           <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-[#0F2D59] text-base flex items-center gap-2"><i data-lucide="grid-3x3" class="w-4 h-4 text-sky-600"></i>แผนผังความร้อนตัวชี้วัดแยกตามห้องเรียน</h3>
-              <div class="flex gap-2 text-[11px]">
-                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">&lt;50%</span>
-                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">50–74%</span>
-                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">&ge;75%</span>
+              <h3 class="font-bold text-[#0F2D59] text-base flex items-center gap-2"><i data-lucide="grid-3x3" class="w-4 h-4 text-sky-600"></i>สรุปตัวชี้วัดแยกตามระดับชั้นและรายวิชา</h3>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <button type="button" data-e-ind-filter="ALL" class="e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-[#0F2D59] text-white">ทั้งหมด</button>
+                <button type="button" data-e-ind-filter="CRIT" class="e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-rose-50 text-rose-700 border border-rose-200">&lt;50% วิกฤต</button>
+                <button type="button" data-e-ind-filter="DEV" class="e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-700 border border-amber-200">50–74%</button>
+                <button type="button" data-e-ind-filter="PASS" class="e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">&ge;75%</button>
               </div>
             </div>
+            <div id="execGradeTabsBar" class="flex flex-wrap items-center gap-1.5 pb-1"></div>
             <div id="execHeatmapContainer" class="overflow-x-auto"></div>
           </div>
         </div>
@@ -958,6 +1011,59 @@
     </main>
   </div>
 
+  <!-- Modal: My Saved Answer Sheets Library (Owner-Only) -->
+  <div id="mySheetLibraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50/80">
+        <div>
+          <h3 class="font-bold text-[#0F2D59] text-base sm:text-lg flex items-center gap-2">
+            <i data-lucide="folder-open" class="w-5 h-5 text-violet-600"></i>
+            <span>คลังกระดาษคำตอบของฉัน</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">แสดงเฉพาะชุดกระดาษคำตอบที่คุณเป็นผู้สร้าง — เปิดดู ดาวน์โหลด พิมพ์ แก้ไข หรือลบได้ทันที</p>
+        </div>
+        <button id="btnCloseMySheetLibrary" type="button" class="p-2 rounded-lg hover:bg-slate-200 text-slate-500" aria-label="ปิดหน้าต่าง">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- List View -->
+      <div id="mySheetLibraryListView" class="flex-1 flex flex-col overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center gap-2.5 bg-white">
+          <div class="flex-1 min-w-[200px] relative">
+            <input id="mySheetSearchInput" type="text" placeholder="ค้นหาชื่อแบบทดสอบ หรือรหัสวิชา..." class="w-full pl-3 pr-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#0F2D59]" />
+          </div>
+          <select id="mySheetSubjectFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+            <option value="ALL">ทุกรายวิชาของฉัน</option>
+          </select>
+        </div>
+        <div id="mySheetLibraryList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      </div>
+
+      <!-- In-Modal Sheet Preview View -->
+      <div id="mySheetLibraryPreviewView" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
+          <div class="flex items-center gap-2">
+            <button id="btnBackToMySheetList" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">← กลับไปรายการ</button>
+            <div id="mySheetPreviewTitle" class="text-xs sm:text-sm font-bold text-[#0F2D59]"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg cursor-pointer">
+              <input id="chkPreviewShowKey" type="checkbox" class="rounded accent-emerald-600" />
+              <span>แสดงเฉลยบนกระดาษ</span>
+            </label>
+            <button id="btnPreviewDownload" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i>ดาวน์โหลด PNG</button>
+            <button id="btnPreviewPrint" type="button" class="px-3 py-1.5 rounded-lg bg-[#0F2D59] hover:bg-[#163c73] text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i>พิมพ์</button>
+            <button id="btnPreviewEdit" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>แก้ไขชุดนี้</button>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto bg-slate-100 p-4 flex justify-center">
+          <canvas id="mySheetPreviewCanvas" class="max-w-full h-auto bg-white rounded-lg shadow-md border border-slate-200 self-start"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Confirm Save Exam Blueprint -->
   <div id="saveExamConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
@@ -1042,17 +1148,28 @@
     const FID_W = FIDUCIALS.tr.x - FIDUCIALS.tl.x;
     const FID_H = FIDUCIALS.bl.y - FIDUCIALS.tl.y;
 
-    // 4 Corner 2D Barcodes: 30 cols x 3 rows = 90 bits/corner (360 bits -> up to 100 questions!)
+    // 4 Corner 2D Barcodes (Enlarged + Framed): 30 cols x 3 rows = 90 bits/corner (360 bits -> up to 100 questions!)
     const BC_COLS = 30;
     const BC_ROWS = 3;
-    const BC_CELL = 7;
-    const BC_W = BC_COLS * BC_CELL; // 210
-    const BC_H = BC_ROWS * BC_CELL; // 21
+    const BC_CELL_X = 9;
+    const BC_CELL_Y = 12;
+    const BC_W = BC_COLS * BC_CELL_X; // 270px (wider for phone cameras)
+    const BC_H = BC_ROWS * BC_CELL_Y; // 36px (taller for easy alignment)
     const BARCODE_BLOCKS = {
-      tl: { x: 116, y: 61, label: 'KEY-1 (META+Q1-25)' },
-      tr: { x: SHEET_W - 116 - BC_W, y: 61, label: 'KEY-2 (Q26-50+CHK)' },
-      bl: { x: 116, y: SHEET_H - 61 - BC_H, label: 'KEY-3 (Q51-75+CHK)' },
-      br: { x: SHEET_W - 116 - BC_W, y: SHEET_H - 61 - BC_H, label: 'KEY-4 (Q76-100+CHK)' }
+      tl: { x: 118, y: 54, label: 'KEY-1 (META+Q1-25)' },
+      tr: { x: SHEET_W - 118 - BC_W, y: 54, label: 'KEY-2 (Q26-50+CHK)' },
+      bl: { x: 118, y: SHEET_H - 54 - BC_H, label: 'KEY-3 (Q51-75+CHK)' },
+      br: { x: SHEET_W - 118 - BC_W, y: SHEET_H - 54 - BC_H, label: 'KEY-4 (Q76-100+CHK)' }
+    };
+    // Legacy barcode geometry fallback so previously printed sheets remain readable
+    const LEGACY_BC_CELL = 7;
+    const LEGACY_BC_W = BC_COLS * LEGACY_BC_CELL;
+    const LEGACY_BC_H = BC_ROWS * LEGACY_BC_CELL;
+    const LEGACY_BARCODE_BLOCKS = {
+      tl: { x: 116, y: 61 },
+      tr: { x: SHEET_W - 116 - LEGACY_BC_W, y: 61 },
+      bl: { x: 116, y: SHEET_H - 61 - LEGACY_BC_H },
+      br: { x: SHEET_W - 116 - LEGACY_BC_W, y: SHEET_H - 61 - LEGACY_BC_H }
     };
 
     // 6-Digit Student ID Bubble Grid Box (Top-Right)
@@ -1094,11 +1211,19 @@
       draggingCorner: null,
       useBarcodeKey: true,
       sensitivity: 0.35,
+      pencilAntiGlare: true,
+      bwHighContrast: true,
+      contrastBoost: 160,
+      sauvolaLocal: true,
+      timingMarkLock: true,
+      execGradeTab: 'ALL',
+      execIndStatusFilter: 'ALL',
+      teacherIndStatusFilter: 'ALL',
       currentScan: null,
       matchedStudent: null,
       academicYear: '2569',
-      autoSaveFastScan: false,
-      fastScanCount: 0,
+      editingExamId: null,
+      previewingExamId: null,
       dirtyGradebook: new Map()
     };
 
@@ -1176,6 +1301,70 @@
       return Array.from(new Set(state.db.assignments.filter((a) => a.user_id === u.user_id).map((a) => a.room))).sort();
     }
 
+    function getAllowedRoomsForSubject(subjectCode) {
+      const u = state.currentUser;
+      if (!u) return [];
+      if (!subjectCode || subjectCode === 'ALL') return getAllowedRoomsForCurrentUser();
+      if (u.role === 'admin') {
+        const subj = state.db.subjects.find((s) => s.subject_code === subjectCode);
+        const byAssign = state.db.assignments.filter((a) => a.subject_code === subjectCode).map((a) => a.room);
+        const byGrade = subj ? state.db.students.filter((s) => s.grade === subj.grade).map((s) => s.room) : [];
+        const merged = Array.from(new Set([...byAssign, ...byGrade].filter(Boolean))).sort();
+        return merged.length ? merged : getAllowedRoomsForCurrentUser();
+      }
+      return Array.from(new Set(
+        state.db.assignments
+          .filter((a) => a.user_id === u.user_id && a.subject_code === subjectCode)
+          .map((a) => a.room)
+          .filter(Boolean)
+      )).sort();
+    }
+
+    function syncGradebookRoomsForSubject() {
+      const gbSub = document.getElementById('gbSubjectSelect');
+      const gbRoom = document.getElementById('gbRoomSelect');
+      if (!gbSub || !gbRoom) return;
+      const rooms = getAllowedRoomsForSubject(gbSub.value);
+      const prev = gbRoom.value;
+      gbRoom.innerHTML = rooms.length
+        ? rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('')
+        : '<option value="">ไม่มีห้องที่ผูกสิทธิ์วิชานี้</option>';
+      if (rooms.includes(prev)) gbRoom.value = prev;
+    }
+
+    function syncTeacherAnalyticsRoomsForSubject() {
+      const tSub = document.getElementById('teacherFilterSubject');
+      const tRoom = document.getElementById('teacherFilterRoom');
+      if (!tSub || !tRoom) return;
+      const rooms = getAllowedRoomsForSubject(tSub.value);
+      const prev = tRoom.value;
+      tRoom.innerHTML = '<option value="ALL">ทุกห้องที่สอน</option>' + rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('');
+      if (prev === 'ALL' || rooms.includes(prev)) tRoom.value = prev;
+    }
+
+    function syncScannerRoomsForSubject() {
+      const scanSub = document.getElementById('scanSubjectSelect');
+      const scanTR = document.getElementById('scanTargetRoomSelect');
+      const scanRm = document.getElementById('scanRoomSelect');
+      const rooms = getAllowedRoomsForSubject(scanSub?.value || '');
+      if (scanTR) {
+        const prev = scanTR.value;
+        scanTR.innerHTML = rooms.length
+          ? rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('')
+          : '<option value="">ไม่มีห้องที่สอน</option>';
+        if (rooms.includes(prev)) scanTR.value = prev;
+      }
+      if (scanRm) {
+        const prevR = scanRm.value;
+        scanRm.innerHTML = rooms.length
+          ? rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('')
+          : '<option value="">ไม่มีห้องที่สอน</option>';
+        if (rooms.includes(prevR)) scanRm.value = prevR;
+        else if (scanTR?.value) scanRm.value = scanTR.value;
+        populateScanStudentsByRoom();
+      }
+    }
+
     // ==================== API CLIENT ====================
     async function callAppsScript(action, payload = {}) {
       const url = (document.getElementById('gsWebAppUrl')?.value || state.appsScriptUrl).trim();
@@ -1197,6 +1386,72 @@
     }
 
     // ==================== AUTH ====================
+    const SESSION_STORAGE_KEY = 'MAC_ANUBAN_KTK_SESSION_V4';
+
+    function saveSessionState() {
+      if (!state.currentUser || !state.authToken) return;
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          user: state.currentUser,
+          token: state.authToken,
+          activeTab: state.activeTab,
+          academicYear: state.academicYear,
+          appsScriptUrl: (document.getElementById('gsWebAppUrl')?.value || state.appsScriptUrl).trim()
+        }));
+      } catch (e) {}
+    }
+
+    function clearSessionState() {
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+    }
+
+    async function tryRestoreSession() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); } catch (e) {}
+      if (!saved || !saved.user || !saved.token) return false;
+      const overlay = document.getElementById('sessionRestoreOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+      try {
+        if (saved.appsScriptUrl) {
+          state.appsScriptUrl = saved.appsScriptUrl;
+          const urlInput = document.getElementById('gsWebAppUrl');
+          if (urlInput) urlInput.value = saved.appsScriptUrl;
+        }
+        state.currentUser = saved.user;
+        state.authToken = saved.token;
+        const boot = await callAppsScript('bootstrap');
+        if (!boot.ok) {
+          clearSessionState();
+          state.currentUser = null;
+          state.authToken = null;
+          showLoginError('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่', boot.error || '');
+          return false;
+        }
+        state.db = {
+          users: boot.users || [],
+          students: boot.students || [],
+          subjects: boot.subjects || [],
+          assignments: boot.assignments || [],
+          exams: boot.exams || [],
+          results: boot.results || [],
+          score_components: boot.score_components || [],
+          gradebook_scores: boot.gradebook_scores || [],
+          academic_years: boot.academic_years || []
+        };
+        if (saved.academicYear) state.academicYear = saved.academicYear;
+        enterApp(saved.activeTab || null);
+        return true;
+      } catch (err) {
+        clearSessionState();
+        clearSessionState();
+        state.currentUser = null;
+        state.authToken = null;
+        return false;
+      } finally {
+        if (overlay) overlay.classList.add('hidden');
+      }
+    }
+
     function showLoginError(title, detail = '') {
       const box = document.getElementById('loginErrorBox');
       if (box) {
@@ -1247,7 +1502,7 @@
       }
     }
 
-    function enterApp() {
+    function enterApp(preferredTab = null) {
       const u = state.currentUser;
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
@@ -1282,8 +1537,11 @@
       renderAnswerKeyEditor();
       renderAnswerSheet(document.getElementById('sheetPreviewCanvas'));
 
-      switchTab(u.role === 'executive' ? 'executive' : (vis.homeroom ? 'homeroom' : 'teacher_analytics'));
-      showToast(`ยินดีต้อนรับ ${u.full_name}`, 'success');
+      const defaultTab = u.role === 'executive' ? 'executive' : (vis.homeroom ? 'homeroom' : 'teacher_analytics');
+      const targetTab = (preferredTab && vis[preferredTab]) ? preferredTab : defaultTab;
+      switchTab(targetTab);
+      saveSessionState();
+      if (!preferredTab) showToast(`ยินดีต้อนรับ ${u.full_name}`, 'success');
     }
 
     function setScannerStep(step) {
@@ -1340,6 +1598,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
+      saveSessionState();
       ['generator', 'indicators', 'scanner', 'teacher_analytics', 'gradebook', 'homeroom', 'executive', 'admin'].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
@@ -1418,24 +1677,37 @@
       return { valid: true, numQuestions, choiceStyle, answers };
     }
 
-    // ==================== 6-DIGIT STUDENT ID + UP TO 100 QUESTIONS GEOMETRY ====================
+    // ==================== 6-DIGIT STUDENT ID + UP TO 100 QUESTIONS GEOMETRY (WITH TIMING MARKS) ====================
     function computeStudentIdLayout() {
       const cols = [];
       const padL = 42, padR = 42;
       const stepX = (SID_BOX.w - padL - padR) / 5;
+      const boxY = SID_BOX.y + 31;
+      const boxH = 25;
+      const colAnchorY = SID_BOX.y + 61;
       const startY = SID_BOX.y + 78;
       const stepY = 24;
       const r = 9.5;
+      const colAnchors = [];
       for (let d = 0; d < 6; d++) {
         const cx = SID_BOX.x + padL + d * stepX;
+        colAnchors.push({
+          digitIdx: d, x: cx, y: colAnchorY, w: 10, h: 5,
+          u: (cx - FIDUCIALS.tl.x) / FID_W, v: (colAnchorY - FIDUCIALS.tl.y) / FID_H
+        });
         const bubbles = [];
         for (let val = 0; val < 10; val++) {
           const cy = startY + val * stepY;
           bubbles.push({ digitVal: val, x: cx, y: cy, r, u: (cx - FIDUCIALS.tl.x) / FID_W, v: (cy - FIDUCIALS.tl.y) / FID_H });
         }
-        cols.push({ digitIdx: d, cx, boxY: SID_BOX.y + 34, bubbles });
+        cols.push({ digitIdx: d, cx, boxY, boxH, stepX, bubbles });
       }
-      return { cols, r };
+      const rowAnchors = [0, 5, 9].map((val) => {
+        const ax = SID_BOX.x + 12;
+        const ay = startY + val * stepY;
+        return { digitVal: val, x: ax, y: ay, w: 9, h: 6, u: (ax - FIDUCIALS.tl.x) / FID_W, v: (ay - FIDUCIALS.tl.y) / FID_H };
+      });
+      return { cols, r, stepX, startY, stepY, colAnchors, rowAnchors };
     }
 
     function computeBubbleLayout(numQuestions = state.config.numQuestions, choiceStyle = state.config.choiceStyle) {
@@ -1449,12 +1721,16 @@
       const colGap = cols === 4 ? 14 : 26;
       const colW = (gridRight - gridLeft - colGap * (cols - 1)) / cols;
       const rowH = Math.min(50, (gridBottom - gridTop) / Math.max(rowsPerCol, 10));
-      const qNumOffset = cols === 4 ? 19 : 24;
-      const firstBubbleOffset = cols === 4 ? 54 : 74;
+      const qNumOffset = cols === 4 ? 23 : 28;
+      const firstBubbleOffset = cols === 4 ? 58 : 78;
       const stepX = numC > 1 ? (colW - firstBubbleOffset - 16) / (numC - 1) : 0;
       const bubbleR = Math.min(14, Math.floor(rowH * 0.34), Math.floor(stepX * 0.38));
 
       const items = [];
+      const timingMarks = [];
+      const colRowCounts = Array(cols).fill(0);
+      for (let i = 0; i < n; i++) colRowCounts[Math.floor(i / rowsPerCol)]++;
+
       for (let i = 0; i < n; i++) {
         const colIdx = Math.floor(i / rowsPerCol);
         const rowIdx = i % rowsPerCol;
@@ -1465,9 +1741,17 @@
           const cx = colX + firstBubbleOffset + c * stepX;
           bubbles.push({ choiceIdx: c, label: choices[c], x: cx, y: centerY, r: bubbleR, u: (cx - FIDUCIALS.tl.x) / FID_W, v: (centerY - FIDUCIALS.tl.y) / FID_H });
         }
+        const isBlockAnchor = rowIdx === 0 || (rowIdx + 1) % 5 === 0 || rowIdx === colRowCounts[colIdx] - 1;
+        if (isBlockAnchor) {
+          const mx = colX + 6;
+          timingMarks.push({
+            colIdx, rowIdx, x: mx, y: centerY, w: 9, h: 6,
+            u: (mx - FIDUCIALS.tl.x) / FID_W, v: (centerY - FIDUCIALS.tl.y) / FID_H
+          });
+        }
         items.push({ q: i + 1, colIdx, rowIdx, colX, colW, rowH, qNumX: colX + qNumOffset, centerY, bubbles });
       }
-      return { items, cols, rowsPerCol, gridTop, gridLeft, colW, colGap, rowH, bubbleR, qNumOffset, firstBubbleOffset, stepX };
+      return { items, timingMarks, cols, rowsPerCol, gridTop, gridLeft, colW, colGap, rowH, bubbleR, qNumOffset, firstBubbleOffset, stepX };
     }
 
     // ==================== DRAW ANSWER SHEET ====================
@@ -1478,18 +1762,38 @@
       ctx.fillStyle = '#000000'; ctx.fillRect(x + FINDER_MOD * 2, y + FINDER_MOD * 2, FINDER_MOD * 3, FINDER_MOD * 3);
     }
 
+    function drawEdgeMidpointMark(ctx, cx, cy) {
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(cx - 12, cy - 12, 24, 24);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 9); ctx.lineTo(cx + 9, cy); ctx.lineTo(cx, cy + 9); ctx.lineTo(cx - 9, cy);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawCornerBarcodeBlock(ctx, rect, bits) {
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(rect.x - 4, rect.y - 4, BC_W + 8, BC_H + 8);
-      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1; ctx.strokeRect(rect.x - 4, rect.y - 4, BC_W + 8, BC_H + 8);
+      // White quiet zone + crisp black outer frame so barcode boundaries are unmistakable
+      const qz = 6;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(rect.x - qz - 3, rect.y - qz - 3, BC_W + (qz + 3) * 2, BC_H + (qz + 3) * 2);
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(rect.x - qz, rect.y - qz, BC_W + qz * 2, BC_H + qz * 2);
       for (let r = 0; r < BC_ROWS; r++) {
         for (let c = 0; c < BC_COLS; c++) {
           const masked = (bits[r * BC_COLS + c] ? 1 : 0) ^ ((r + c) & 1);
           ctx.fillStyle = masked ? '#000000' : '#FFFFFF';
-          ctx.fillRect(rect.x + c * BC_CELL, rect.y + r * BC_CELL, BC_CELL, BC_CELL);
+          ctx.fillRect(rect.x + c * BC_CELL_X, rect.y + r * BC_CELL_Y, BC_CELL_X, BC_CELL_Y);
         }
       }
-      ctx.fillStyle = '#64748B'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(rect.label, rect.x + BC_W / 2, rect.y < SHEET_H / 2 ? rect.y - 7 : rect.y + BC_H + 14);
+      ctx.fillStyle = '#334155'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(rect.label, rect.x + BC_W / 2, rect.y < SHEET_H / 2 ? rect.y - qz - 5 : rect.y + BC_H + qz + 13);
     }
 
     function renderAnswerSheet(targetCanvas, filledAnswers = null, filledStudentId = null, showKeyOverlay = false) {
@@ -1512,8 +1816,14 @@
       drawCornerBarcodeBlock(ctx, BARCODE_BLOCKS.bl, barcodes.bl);
       drawCornerBarcodeBlock(ctx, BARCODE_BLOCKS.br, barcodes.br);
 
-      ctx.fillStyle = '#0F2D59'; ctx.font = 'bold 13px Inter, Sarabun, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('MAC-OMR 2D BARCODE KEY (6-DIGIT ID • UP TO 100Q)', SHEET_W / 2, 71);
+      // 4 Edge Midpoint Alignment Targets (for 8-point curved-paper correction)
+      drawEdgeMidpointMark(ctx, (FIDUCIALS.tl.x + FIDUCIALS.tr.x) / 2, FIDUCIALS.tl.y);
+      drawEdgeMidpointMark(ctx, (FIDUCIALS.bl.x + FIDUCIALS.br.x) / 2, FIDUCIALS.bl.y);
+      drawEdgeMidpointMark(ctx, FIDUCIALS.tl.x, (FIDUCIALS.tl.y + FIDUCIALS.bl.y) / 2);
+      drawEdgeMidpointMark(ctx, FIDUCIALS.tr.x, (FIDUCIALS.tr.y + FIDUCIALS.br.y) / 2);
+
+      ctx.fillStyle = '#0F2D59'; ctx.font = 'bold 12px Inter, Sarabun, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('MAC-OMR 2D BARCODE KEY (8-PT ALIGN)', SHEET_W / 2, 99);
 
       ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2; ctx.strokeRect(105, 114, SHEET_W - 210, SHEET_H - 228);
       ctx.fillStyle = '#0F2D59'; ctx.fillRect(105, 114, SHEET_W - 210, 70);
@@ -1543,15 +1853,45 @@
       ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 15px Sarabun, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('รหัสนักเรียน 6 หลัก', SID_BOX.x + SID_BOX.w / 2, SID_BOX.y + 14);
 
+      // Alternating subtle column shading + crisp vertical dividers for every Student ID digit column
+      const sidInnerTop = SID_BOX.y + 28;
+      const sidInnerH = SID_BOX.h - 28;
+      sidLayout.cols.forEach((col, dIdx) => {
+        const halfW = sidLayout.stepX / 2;
+        const leftEdge = dIdx === 0 ? SID_BOX.x + 22 : col.cx - halfW;
+        const rightEdge = dIdx === 5 ? SID_BOX.x + SID_BOX.w - 2 : col.cx + halfW;
+        if (dIdx % 2 === 1) {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(leftEdge, sidInnerTop, rightEdge - leftEdge, sidInnerH);
+        }
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(leftEdge, sidInnerTop);
+        ctx.lineTo(leftEdge, SID_BOX.y + SID_BOX.h);
+        ctx.stroke();
+      });
+
+      // Draw Student ID Local Anchor Timing Marks (6 column tops + 3 left-margin row anchors)
+      ctx.fillStyle = '#000000';
+      (sidLayout.colAnchors || []).forEach((a) => {
+        ctx.fillRect(a.x - a.w / 2, a.y - a.h / 2, a.w, a.h);
+      });
+      (sidLayout.rowAnchors || []).forEach((a) => {
+        ctx.fillRect(a.x - a.w / 2, a.y - a.h / 2, a.w, a.h);
+      });
+
       const sidDigits = filledStudentId ? String(filledStudentId).padStart(6, '0').slice(0, 6) : null;
       sidLayout.cols.forEach((col, dIdx) => {
-        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.4; ctx.strokeRect(col.cx - 16, col.boxY, 32, 28);
-        if (sidDigits) { ctx.fillStyle = '#0F2D59'; ctx.font = 'bold 18px Inter, sans-serif'; ctx.fillText(sidDigits[dIdx], col.cx, col.boxY + 15); }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(col.cx - 15, col.boxY, 30, col.boxH);
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4; ctx.strokeRect(col.cx - 15, col.boxY, 30, col.boxH);
+        if (sidDigits) { ctx.fillStyle = '#0F2D59'; ctx.font = 'bold 17px Inter, sans-serif'; ctx.fillText(sidDigits[dIdx], col.cx, col.boxY + col.boxH / 2 + 1); }
         col.bubbles.forEach((b) => {
           const isFilled = sidDigits && Number(sidDigits[dIdx]) === b.digitVal;
           ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           if (isFilled) { ctx.fillStyle = '#1E293B'; ctx.fill(); }
-          else { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.fillStyle = '#94A3B8'; ctx.font = '12px Inter, sans-serif'; ctx.fillText(String(b.digitVal), b.x, b.y + 1); }
+          else { ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#94A3B8'; ctx.font = '11px Inter, sans-serif'; ctx.fillText(String(b.digitVal), b.x, b.y + 1); }
         });
       });
 
@@ -1567,6 +1907,10 @@
 
       layout.items.forEach((item, idx) => {
         if (item.rowIdx % 2 === 1) { ctx.fillStyle = '#F8FAFC'; ctx.fillRect(item.colX, item.centerY - item.rowH / 2, item.colW, item.rowH); }
+        if (item.rowIdx > 0 && item.rowIdx % 5 === 0) {
+          ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(item.colX, item.centerY - item.rowH / 2); ctx.lineTo(item.colX + item.colW, item.centerY - item.rowH / 2); ctx.stroke();
+        }
         ctx.fillStyle = '#0F172A'; ctx.font = `bold ${layout.cols === 4 ? 14 : 16}px Inter, Sarabun, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(item.q), item.qNumX, item.centerY);
         const keyItem = state.answerKey[idx];
@@ -1604,8 +1948,14 @@
         }
       });
 
+      // Draw Answer Column Local Anchor Timing Marks (every 5 questions + top/bottom of each column)
+      ctx.fillStyle = '#000000';
+      (layout.timingMarks || []).forEach((tm) => {
+        ctx.fillRect(tm.x - tm.w / 2, tm.y - tm.h / 2, tm.w, tm.h);
+      });
+
       ctx.fillStyle = '#64748B'; ctx.font = '14px Sarabun, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('โรงเรียนอนุบาลคำตากล้า — Master Academic Compass (MAC v3.0)', SHEET_W / 2, SHEET_H - 72);
+      ctx.fillText('โรงเรียนอนุบาลคำตากล้า — Master Academic Compass (MAC v4.4 • Timing Marks)', SHEET_W / 2, SHEET_H - 34);
     }
 
     // ==================== HOMOGRAPHY & QR FINDER ====================
@@ -1630,6 +1980,264 @@
     function applyHomography(H, u, v) {
       const d = H[6] * u + H[7] * v + 1;
       return { x: (H[0] * u + H[1] * v + H[2]) / d, y: (H[3] * u + H[4] * v + H[5]) / d };
+    }
+
+    function ensureEdgeMidpoints(corners, H) {
+      const pTm = applyHomography(H, 0.5, 0);
+      const pBm = applyHomography(H, 0.5, 1);
+      const pLm = applyHomography(H, 0, 0.5);
+      const pRm = applyHomography(H, 1, 0.5);
+      if (!corners.tm) corners.tm = { ...pTm };
+      if (!corners.bm) corners.bm = { ...pBm };
+      if (!corners.lm) corners.lm = { ...pLm };
+      if (!corners.rm) corners.rm = { ...pRm };
+      return {
+        dTm: { x: corners.tm.x - pTm.x, y: corners.tm.y - pTm.y },
+        dBm: { x: corners.bm.x - pBm.x, y: corners.bm.y - pBm.y },
+        dLm: { x: corners.lm.x - pLm.x, y: corners.lm.y - pLm.y },
+        dRm: { x: corners.rm.x - pRm.x, y: corners.rm.y - pRm.y }
+      };
+    }
+
+    function createSheetMapper(corners, H) {
+      const defl = ensureEdgeMidpoints(corners, H);
+      return (u, v) => {
+        const p = applyHomography(H, u, v);
+        const nTm = 4 * u * (1 - u) * (1 - v);
+        const nBm = 4 * u * (1 - u) * v;
+        const nLm = 4 * v * (1 - v) * (1 - u);
+        const nRm = 4 * v * (1 - v) * u;
+        return {
+          x: p.x + nTm * defl.dTm.x + nBm * defl.dBm.x + nLm * defl.dLm.x + nRm * defl.dRm.x,
+          y: p.y + nTm * defl.dTm.y + nBm * defl.dBm.y + nLm * defl.dLm.y + nRm * defl.dRm.y
+        };
+      };
+    }
+
+    function buildIntegralImages(rgba, w, h) {
+      const stride = w + 1;
+      const integ = new Float64Array(stride * (h + 1));
+      const integSq = new Float64Array(stride * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0, rowSq = 0;
+        const yOff = (y + 1) * stride;
+        const prevOff = y * stride;
+        const imgRow = y * w * 4;
+        for (let x = 0; x < w; x++) {
+          const i = imgRow + x * 4;
+          const lum = 0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2];
+          rowSum += lum;
+          rowSq += lum * lum;
+          integ[yOff + x + 1] = integ[prevOff + x + 1] + rowSum;
+          integSq[yOff + x + 1] = integSq[prevOff + x + 1] + rowSq;
+        }
+      }
+      return {
+        w, h, stride, integ, integSq,
+        boxMean(x0, y0, x1, y1) {
+          const ax0 = Math.max(0, Math.min(w - 1, x0));
+          const ay0 = Math.max(0, Math.min(h - 1, y0));
+          const ax1 = Math.max(ax0, Math.min(w - 1, x1));
+          const ay1 = Math.max(ay0, Math.min(h - 1, y1));
+          const cnt = (ax1 - ax0 + 1) * (ay1 - ay0 + 1);
+          const s = integ[(ay1 + 1) * stride + (ax1 + 1)] - integ[ay0 * stride + (ax1 + 1)] - integ[(ay1 + 1) * stride + ax0] + integ[ay0 * stride + ax0];
+          return s / cnt;
+        },
+        boxStats(x0, y0, x1, y1) {
+          const ax0 = Math.max(0, Math.min(w - 1, x0));
+          const ay0 = Math.max(0, Math.min(h - 1, y0));
+          const ax1 = Math.max(ax0, Math.min(w - 1, x1));
+          const ay1 = Math.max(ay0, Math.min(h - 1, y1));
+          const cnt = (ax1 - ax0 + 1) * (ay1 - ay0 + 1);
+          const idx11 = (ay1 + 1) * stride + (ax1 + 1);
+          const idx01 = ay0 * stride + (ax1 + 1);
+          const idx10 = (ay1 + 1) * stride + ax0;
+          const idx00 = ay0 * stride + ax0;
+          const sum = integ[idx11] - integ[idx01] - integ[idx10] + integ[idx00];
+          const sumSq = integSq[idx11] - integSq[idx01] - integSq[idx10] + integSq[idx00];
+          const mean = sum / cnt;
+          const variance = Math.max(0, sumSq / cnt - mean * mean);
+          return { mean, std: Math.sqrt(variance) };
+        }
+      };
+    }
+
+    function preprocessScanImageData(srcImgData, contrastBoostPercent, useSauvola = true) {
+      const w = srcImgData.width, h = srcImgData.height;
+      const src = srcImgData.data;
+      const out = new ImageData(w, h);
+      const dst = out.data;
+      const gain = Math.max(1.0, (contrastBoostPercent || 160) / 100);
+
+      if (useSauvola) {
+        // Gentle Sauvola / Integral Image Shadow-Removal:
+        // Removes arm/phone shadows via local paper white WITHOUT turning thin printed letters (ก ข ค ง / 0-9) black
+        const ii = buildIntegralImages(src, w, h);
+        const rad = Math.max(20, Math.round(w * 0.026));
+        const softGain = 1 + (gain - 1) * 0.65;
+        for (let y = 0; y < h; y++) {
+          const y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad);
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const lum = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+            const st = ii.boxStats(x - rad, y0, x + rad, y1);
+            const localPaper = Math.min(255, Math.max(55, st.mean + 0.85 * st.std));
+            const norm = Math.max(0, Math.min(255, (lum / localPaper) * 255));
+            // Pivot at 178 so white paper stays 255, light-gray printed labels stay light, and real 2B pencil drops cleanly
+            const boosted = Math.max(0, Math.min(255, Math.round((norm - 178) * softGain + 178)));
+            dst[i] = boosted;
+            dst[i + 1] = boosted;
+            dst[i + 2] = boosted;
+            dst[i + 3] = 255;
+          }
+        }
+        return out;
+      }
+
+      // Global auto-levels fallback when Sauvola is toggled off
+      const hist = new Uint32Array(256);
+      let total = 0;
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const i = (y * w + x) * 4;
+          const lum = Math.round(0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2]);
+          hist[lum]++;
+          total++;
+        }
+      }
+      let p05 = 0, p92 = 255, acc = 0;
+      const t05 = total * 0.03, t92 = total * 0.92;
+      for (let l = 0; l < 256; l++) {
+        acc += hist[l];
+        if (acc >= t05 && p05 === 0) p05 = l;
+        if (acc >= t92) { p92 = l; break; }
+      }
+      const span = Math.max(40, p92 - p05);
+      for (let i = 0; i < src.length; i += 4) {
+        const lum = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+        const norm = Math.max(0, Math.min(255, ((lum - p05) / span) * 255));
+        const boosted = Math.max(0, Math.min(255, Math.round((norm - 135) * gain + 135)));
+        dst[i] = boosted;
+        dst[i + 1] = boosted;
+        dst[i + 2] = boosted;
+        dst[i + 3] = 255;
+      }
+      return out;
+    }
+
+    function detectTimingMarkInWindow(ii, ex, ey, mw, mh, searchRad) {
+      const hw = Math.max(2, Math.round(mw / 2));
+      const hh = Math.max(2, Math.round(mh / 2));
+      const sr = Math.max(6, Math.round(searchRad));
+      const cx0 = Math.round(ex), cy0 = Math.round(ey);
+      if (cx0 - sr - hw < 2 || cy0 - sr - hh < 2 || cx0 + sr + hw >= ii.w - 2 || cy0 + sr + hh >= ii.h - 2) {
+        return { found: false, x: ex, y: ey, dx: 0, dy: 0 };
+      }
+      let bestScore = -1e9, bestX = cx0, bestY = cy0, bestInner = 255, bestRing = 0;
+      const ringPadX = hw + Math.max(3, Math.round(mw * 0.6));
+      const ringPadY = hh + Math.max(3, Math.round(mh * 0.7));
+      for (let y = cy0 - sr; y <= cy0 + sr; y += 1) {
+        for (let x = cx0 - sr; x <= cx0 + sr; x += 1) {
+          const inner = ii.boxMean(x - hw, y - hh, x + hw, y + hh);
+          if (inner > 150) continue;
+          const outer = ii.boxMean(x - ringPadX, y - ringPadY, x + ringPadX, y + ringPadY);
+          const contrast = outer - inner;
+          const distPenalty = Math.hypot(x - ex, y - ey) * 0.6;
+          const score = contrast - distPenalty;
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = x; bestY = y; bestInner = inner; bestRing = outer;
+          }
+        }
+      }
+      if (bestInner < 135 && (bestRing - bestInner) >= 32) {
+        return { found: true, x: bestX, y: bestY, dx: bestX - ex, dy: bestY - ey };
+      }
+      return { found: false, x: ex, y: ey, dx: 0, dy: 0 };
+    }
+
+    function buildLocalAnchorOffsets(ii, mapPt, sf, sidLayout, ansLayout) {
+      const searchRad = Math.max(7, Math.round(13 * sf));
+      const detectedMarks = [];
+      let totalExpected = 0;
+
+      // 1. Student ID column & row timing marks
+      const sidColDx = Array(6).fill(0);
+      const sidRowAnchorsFound = [];
+      (sidLayout.colAnchors || []).forEach((a) => {
+        totalExpected++;
+        const ep = mapPt(a.u, a.v);
+        const res = detectTimingMarkInWindow(ii, ep.x, ep.y, a.w * sf, a.h * sf, searchRad);
+        if (res.found) {
+          sidColDx[a.digitIdx] = res.dx;
+          detectedMarks.push({ x: res.x, y: res.y, type: 'sid-col' });
+        }
+      });
+      (sidLayout.rowAnchors || []).forEach((a) => {
+        totalExpected++;
+        const ep = mapPt(a.u, a.v);
+        const res = detectTimingMarkInWindow(ii, ep.x, ep.y, a.w * sf, a.h * sf, searchRad);
+        if (res.found) {
+          sidRowAnchorsFound.push({ digitVal: a.digitVal, dy: res.dy });
+          detectedMarks.push({ x: res.x, y: res.y, type: 'sid-row' });
+        }
+      });
+      sidRowAnchorsFound.sort((a, b) => a.digitVal - b.digitVal);
+
+      const getSidOffset = (digitIdx, digitVal) => {
+        const dx = sidColDx[digitIdx] || 0;
+        let dy = 0;
+        if (sidRowAnchorsFound.length === 1) dy = sidRowAnchorsFound[0].dy;
+        else if (sidRowAnchorsFound.length >= 2) {
+          let lo = sidRowAnchorsFound[0], hi = sidRowAnchorsFound[sidRowAnchorsFound.length - 1];
+          for (let i = 0; i < sidRowAnchorsFound.length - 1; i++) {
+            if (digitVal >= sidRowAnchorsFound[i].digitVal && digitVal <= sidRowAnchorsFound[i + 1].digitVal) {
+              lo = sidRowAnchorsFound[i]; hi = sidRowAnchorsFound[i + 1]; break;
+            }
+          }
+          if (digitVal <= lo.digitVal) dy = lo.dy;
+          else if (digitVal >= hi.digitVal) dy = hi.dy;
+          else {
+            const t = (digitVal - lo.digitVal) / Math.max(1, hi.digitVal - lo.digitVal);
+            dy = lo.dy + t * (hi.dy - lo.dy);
+          }
+        }
+        return { dx, dy };
+      };
+
+      // 2. Answer columns timing marks (every 5 questions + top/bottom)
+      const colAnchorsMap = Array.from({ length: ansLayout.cols }, () => []);
+      (ansLayout.timingMarks || []).forEach((tm) => {
+        totalExpected++;
+        const ep = mapPt(tm.u, tm.v);
+        const res = detectTimingMarkInWindow(ii, ep.x, ep.y, tm.w * sf, tm.h * sf, searchRad);
+        if (res.found) {
+          colAnchorsMap[tm.colIdx].push({ rowIdx: tm.rowIdx, dx: res.dx, dy: res.dy });
+          detectedMarks.push({ x: res.x, y: res.y, type: 'ans' });
+        }
+      });
+      colAnchorsMap.forEach((arr) => arr.sort((a, b) => a.rowIdx - b.rowIdx));
+
+      const getAnsOffset = (colIdx, rowIdx) => {
+        const arr = colAnchorsMap[colIdx] || [];
+        if (!arr.length) return { dx: 0, dy: 0 };
+        if (arr.length === 1) return { dx: arr[0].dx, dy: arr[0].dy };
+        if (rowIdx <= arr[0].rowIdx) return { dx: arr[0].dx, dy: arr[0].dy };
+        const last = arr[arr.length - 1];
+        if (rowIdx >= last.rowIdx) return { dx: last.dx, dy: last.dy };
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (rowIdx >= arr[i].rowIdx && rowIdx <= arr[i + 1].rowIdx) {
+            const t = (rowIdx - arr[i].rowIdx) / Math.max(1, arr[i + 1].rowIdx - arr[i].rowIdx);
+            return {
+              dx: arr[i].dx + t * (arr[i + 1].dx - arr[i].dx),
+              dy: arr[i].dy + t * (arr[i + 1].dy - arr[i].dy)
+            };
+          }
+        }
+        return { dx: 0, dy: 0 };
+      };
+
+      return { detectedMarks, foundCount: detectedMarks.length, totalExpected, getSidOffset, getAnsOffset };
     }
 
     function detectQRFinderCorners(imgData, w, h) {
@@ -1681,39 +2289,141 @@
       return { tl: tl || { x: (FIDUCIALS.tl.x / SHEET_W) * w, y: (FIDUCIALS.tl.y / SHEET_H) * h }, tr: tr || { x: (FIDUCIALS.tr.x / SHEET_W) * w, y: (FIDUCIALS.tr.y / SHEET_H) * h }, bl: bl || { x: (FIDUCIALS.bl.x / SHEET_W) * w, y: (FIDUCIALS.bl.y / SHEET_H) * h }, br: br || { x: (FIDUCIALS.br.x / SHEET_W) * w, y: (FIDUCIALS.br.y / SHEET_H) * h }, detected: false, method: 'fallback' };
     }
 
-    function readCornerBarcodesFromImage(imgData, w, h, H) {
+    function readCornerBarcodesFromImage(imgData, w, h, mapPt) {
       const data = imgData.data;
-      const sample = (rect, r, c) => {
-        const pt = applyHomography(H, (rect.x + (c + 0.5) * BC_CELL - FIDUCIALS.tl.x) / FID_W, (rect.y + (r + 0.5) * BC_CELL - FIDUCIALS.tl.y) / FID_H);
-        let sum = 0, cnt = 0;
-        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-          const px = Math.round(pt.x) + dx, py = Math.round(pt.y) + dy;
-          if (px >= 0 && py >= 0 && px < w && py < h) { const i = (py * w + px) * 4; sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]; cnt++; }
-        }
-        return cnt ? sum / cnt : 255;
+      const attemptDecode = (blocks, cellX, cellY, modeName) => {
+        const sample = (rect, r, c) => {
+          const pt = mapPt((rect.x + (c + 0.5) * cellX - FIDUCIALS.tl.x) / FID_W, (rect.y + (r + 0.5) * cellY - FIDUCIALS.tl.y) / FID_H);
+          let sum = 0, cnt = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const px = Math.round(pt.x) + dx, py = Math.round(pt.y) + dy;
+            if (px >= 0 && py >= 0 && px < w && py < h) { const i = (py * w + px) * 4; sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]; cnt++; }
+          }
+          return cnt ? sum / cnt : 255;
+        };
+        const bits = {};
+        const cornerStatus = {};
+        ['tl', 'tr', 'bl', 'br'].forEach((k) => {
+          const rect = blocks[k], lums = []; let minL = 255, maxL = 0;
+          for (let r = 0; r < BC_ROWS; r++) for (let c = 0; c < BC_COLS; c++) { const l = sample(rect, r, c); lums.push(l); if (l < minL) minL = l; if (l > maxL) maxL = l; }
+          const contrast = Math.round(maxL - minL);
+          const th = (minL + maxL) / 2;
+          cornerStatus[k] = { contrast, ok: contrast > 30 };
+          bits[k] = lums.map((l, idx) => ((l < th && contrast > 30 ? 1 : 0) ^ ((Math.floor(idx / BC_COLS) + (idx % BC_COLS)) & 1)));
+        });
+        const res = decodeBarcodesFromBits(bits);
+        return { ...res, cornerStatus, mode: modeName };
       };
-      const bits = {};
-      ['tl', 'tr', 'bl', 'br'].forEach((k) => {
-        const rect = BARCODE_BLOCKS[k], lums = []; let minL = 255, maxL = 0;
-        for (let r = 0; r < BC_ROWS; r++) for (let c = 0; c < BC_COLS; c++) { const l = sample(rect, r, c); lums.push(l); if (l < minL) minL = l; if (l > maxL) maxL = l; }
-        const th = (minL + maxL) / 2;
-        bits[k] = lums.map((l, idx) => ((l < th && maxL - minL > 30 ? 1 : 0) ^ ((Math.floor(idx / BC_COLS) + (idx % BC_COLS)) & 1)));
-      });
-      return decodeBarcodesFromBits(bits);
+      const primary = attemptDecode(BARCODE_BLOCKS, BC_CELL_X, BC_CELL_Y, 'v4.3-framed');
+      if (primary.valid) return primary;
+      const legacy = attemptDecode(LEGACY_BARCODE_BLOCKS, LEGACY_BC_CELL, LEGACY_BC_CELL, 'legacy');
+      if (legacy.valid) return legacy;
+      return primary;
     }
 
-    function sampleCircleFill(data, w, h, cx, cy, rad) {
-      let dark = 0, tot = 0;
+    function sampleCircleMetrics(data, w, h, cx, cy, rad) {
+      const lums = [];
+      let fixedDark = 0;
       const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(w - 1, Math.floor(cx + rad));
       const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(h - 1, Math.floor(cy + rad));
-      for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
-        if ((px - cx) ** 2 + (py - cy) ** 2 <= rad * rad) {
-          const i = (py * w + px) * 4;
-          if (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2] < 140) dark++;
-          tot++;
+      const r2 = rad * rad;
+      for (let py = y0; py <= y1; py++) {
+        for (let px = x0; px <= x1; px++) {
+          if ((px - cx) ** 2 + (py - cy) ** 2 <= r2) {
+            const i = (py * w + px) * 4;
+            const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            lums.push(lum);
+            if (lum < 145) fixedDark++;
+          }
         }
       }
-      return tot ? dark / tot : 0;
+      const n = lums.length;
+      if (!n) return { fixedFill: 0, meanLum: 255, medianLum: 255, p65Lum: 255, lums: [] };
+      let sum = 0;
+      for (let k = 0; k < n; k++) sum += lums[k];
+      lums.sort((a, b) => a - b);
+      // Median (50%) and P65 (65%) ignore thin printed letters (ก ข ค ง / 0-9) which occupy <25% of the circle!
+      const medianLum = lums[Math.floor(n * 0.50)];
+      const p65Lum = lums[Math.min(n - 1, Math.floor(n * 0.65))];
+      return {
+        fixedFill: fixedDark / n,
+        meanLum: sum / n,
+        medianLum,
+        p65Lum,
+        lums
+      };
+    }
+
+    function evaluateBubbleGroup(metricsList, sensitivity, antiGlare = true, baselineCount = 2) {
+      if (!antiGlare || metricsList.length < 2) {
+        return metricsList.map((m) => ({ fill: m.fixedFill, marked: m.fixedFill >= sensitivity }));
+      }
+      // Baseline white paper luminance from the brightest bubbles' median (never fooled by printed letters)
+      const sortedMedians = metricsList.map((m) => m.medianLum).sort((a, b) => b - a);
+      const takeN = Math.min(baselineCount, sortedMedians.length);
+      let paperLum = 0;
+      for (let i = 0; i < takeN; i++) paperLum += sortedMedians[i];
+      paperLum /= takeN;
+
+      // A genuinely filled bubble has >50% of its interior darkened noticeably below paperLum
+      const localDarkCut = paperLum - Math.max(30, paperLum * 0.18);
+      const dropScale = Math.max(55, paperLum * 0.42);
+      const minMedianDrop = Math.max(24, paperLum * 0.14);
+
+      const scores = metricsList.map((m) => {
+        const medianDrop = Math.max(0, paperLum - m.medianLum);
+        const meanDrop = Math.max(0, paperLum - m.meanLum);
+        let darkCnt = 0;
+        for (let k = 0; k < m.lums.length; k++) if (m.lums[k] < localDarkCut) darkCnt++;
+        const adaptiveFill = m.lums.length ? darkCnt / m.lums.length : 0;
+
+        // Reject empty bubbles whose interior median is still white paper (only thin printed letter is dark)
+        if (medianDrop < minMedianDrop && adaptiveFill < Math.max(0.42, sensitivity)) {
+          return Math.min(adaptiveFill * 0.5, 0.18);
+        }
+        const medianScore = Math.min(1, medianDrop / dropScale);
+        const meanScore = Math.min(1, meanDrop / dropScale);
+        return Math.max(m.fixedFill * 0.9, adaptiveFill, (medianScore * 0.65 + meanScore * 0.35));
+      });
+
+      const effThreshold = Math.max(0.32, sensitivity);
+      return scores.map((s) => ({ fill: s, marked: s >= effThreshold }));
+    }
+
+    function evaluateStudentIdColumn(metricsList, sensitivity, antiGlare = true) {
+      // In a 10-digit Student ID column (0-9), 9 bubbles are blank -> median of top 6 gives rock-solid paper white
+      const sortedMedians = metricsList.map((m) => m.medianLum).sort((a, b) => b - a);
+      let paperLum = 0;
+      const takeN = Math.min(6, sortedMedians.length);
+      for (let i = 0; i < takeN; i++) paperLum += sortedMedians[i];
+      paperLum /= Math.max(1, takeN);
+
+      const localDarkCut = paperLum - Math.max(26, paperLum * 0.16);
+      const dropScale = Math.max(48, paperLum * 0.38);
+
+      const scores = metricsList.map((m) => {
+        const medianDrop = Math.max(0, paperLum - m.medianLum);
+        const meanDrop = Math.max(0, paperLum - m.meanLum);
+        let darkCnt = 0;
+        for (let k = 0; k < m.lums.length; k++) if (m.lums[k] < localDarkCut) darkCnt++;
+        const adaptiveFill = m.lums.length ? darkCnt / m.lums.length : 0;
+        if (!antiGlare) return m.fixedFill;
+        if (medianDrop < 18 && adaptiveFill < 0.35) return adaptiveFill * 0.45;
+        const dropScore = Math.min(1, (medianDrop * 0.6 + meanDrop * 0.4) / dropScale);
+        return Math.max(adaptiveFill, dropScore, m.fixedFill * 0.85);
+      });
+
+      const ranked = scores.map((s, i) => ({ s, i })).sort((a, b) => b.s - a.s);
+      const top1 = ranked[0];
+      const top2 = ranked[1] || { s: 0 };
+      const minSidScore = Math.max(0.26, sensitivity * 0.8);
+
+      // Clear single winner in 10-digit column even if another bubble has minor eraser smudge
+      if (top1.s >= minSidScore && (top1.s - top2.s) >= 0.12) {
+        return scores.map((s, i) => ({ fill: s, marked: i === top1.i }));
+      }
+      // Otherwise fall back to strict threshold (blank or genuinely double-marked)
+      return scores.map((s) => ({ fill: s, marked: s >= Math.max(0.36, sensitivity) }));
     }
 
     // ==================== GRADING PIPELINE ====================
@@ -1727,12 +2437,17 @@
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, w, h);
 
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const corners = state.manualCorners ? { ...state.manualCorners, detected: true, method: 'manual' } : detectQRFinderCorners(imgData, w, h);
-      state.lastCorners = corners;
-      const H = computeHomography(corners);
+      const rawImgData = ctx.getImageData(0, 0, w, h);
+      const useProc = state.bwHighContrast || state.sauvolaLocal;
+      const imgData = useProc ? preprocessScanImageData(rawImgData, state.contrastBoost, state.sauvolaLocal) : rawImgData;
+      if (state.bwHighContrast) ctx.putImageData(imgData, 0, 0);
 
-      const decoded = readCornerBarcodesFromImage(imgData, w, h, H);
+      const corners = state.manualCorners ? { ...state.manualCorners, detected: true, method: 'manual' } : detectQRFinderCorners(imgData, w, h);
+      const H = computeHomography(corners);
+      const mapPt = createSheetMapper(corners, H);
+      state.lastCorners = corners;
+
+      const decoded = readCornerBarcodesFromImage(imgData, w, h, mapPt);
       const selectedBlueprintId = document.getElementById('scanExamBlueprintSelect')?.value || '';
       const blueprint = (state.db.exams || []).find((ex) => ex.exam_id === selectedBlueprintId) || null;
       const scanSubjCode = document.getElementById('scanSubjectSelect')?.value || state.config.subjectCode;
@@ -1757,13 +2472,27 @@
       const sf = Math.hypot(corners.tr.x - corners.tl.x, corners.tr.y - corners.tl.y) / FID_W;
       const data = imgData.data;
 
-      // Read 6-digit Student ID
+      // Build Local Anchor Timing Marks refinement (every 5-question block + Student ID columns)
       const sidLayout = computeStudentIdLayout();
+      const layout = computeBubbleLayout(activeNumQ, activeStyle);
+      const procII = buildIntegralImages(data, w, h);
+      const localAnchors = state.timingMarkLock
+        ? buildLocalAnchorOffsets(procII, mapPt, sf, sidLayout, layout)
+        : { detectedMarks: [], foundCount: 0, totalExpected: 0, getSidOffset: () => ({ dx: 0, dy: 0 }), getAnsOffset: () => ({ dx: 0, dy: 0 }) };
+
+      // Read 6-digit Student ID (Timing-Mark Locked + Adaptive Glare-Resistant)
       const sidR = Math.max(3, Math.round(sidLayout.r * sf * 0.6));
       let detectedSid = ''; const sidPts = [];
       sidLayout.cols.forEach((col) => {
+        const pts = col.bubbles.map((b) => {
+          const base = mapPt(b.u, b.v);
+          const off = localAnchors.getSidOffset(col.digitIdx, b.digitVal);
+          return { b, pt: { x: base.x + off.dx, y: base.y + off.dy } };
+        });
+        const metrics = pts.map(({ pt }) => sampleCircleMetrics(data, w, h, pt.x, pt.y, sidR));
+        const evals = evaluateStudentIdColumn(metrics, state.sensitivity, state.pencilAntiGlare);
         const hits = [];
-        col.bubbles.forEach((b) => { const pt = applyHomography(H, b.u, b.v); if (sampleCircleFill(data, w, h, pt.x, pt.y, sidR) >= state.sensitivity) hits.push({ val: b.digitVal, pt }); });
+        evals.forEach((ev, i) => { if (ev.marked) hits.push({ val: pts[i].b.digitVal, pt: pts[i].pt }); });
         if (hits.length === 1) { detectedSid += String(hits[0].val); sidPts.push({ pt: hits[0].pt, ok: true }); }
         else { detectedSid += '?'; if (hits[0]) sidPts.push({ pt: hits[0].pt, ok: false }); }
       });
@@ -1777,17 +2506,21 @@
       }
       updateStudentMatchUI(detectedSid, found);
 
-      // Read Answers
-      const layout = computeBubbleLayout(activeNumQ, activeStyle);
+      // Read Answers (Timing-Mark Locked + Sauvola Local Adaptive + Glare-Resistant OMR)
       const ansR = Math.max(3, Math.round(layout.bubbleR * sf * 0.6));
       const items = [];
       layout.items.forEach((item, idx) => {
         const k = activeKey[idx], bScores = [], marked = [];
-        item.bubbles.forEach((b) => {
-          const pt = applyHomography(H, b.u, b.v);
-          const fill = sampleCircleFill(data, w, h, pt.x, pt.y, ansR);
-          bScores.push({ choiceIdx: b.choiceIdx, x: pt.x, y: pt.y, fill });
-          if (fill >= state.sensitivity) marked.push(b.choiceIdx);
+        const off = localAnchors.getAnsOffset(item.colIdx, item.rowIdx);
+        const pts = item.bubbles.map((b) => {
+          const base = mapPt(b.u, b.v);
+          return { b, pt: { x: base.x + off.dx, y: base.y + off.dy } };
+        });
+        const metrics = pts.map(({ pt }) => sampleCircleMetrics(data, w, h, pt.x, pt.y, ansR));
+        const evals = evaluateBubbleGroup(metrics, state.sensitivity, state.pencilAntiGlare, 2);
+        evals.forEach((ev, i) => {
+          bScores.push({ choiceIdx: pts[i].b.choiceIdx, x: pts[i].pt.x, y: pts[i].pt.y, fill: ev.fill });
+          if (ev.marked) marked.push(pts[i].b.choiceIdx);
         });
         let status = 'wrong';
         if (marked.length === 0) status = 'blank';
@@ -1797,27 +2530,28 @@
       });
 
       state.currentScan = { ...computeScanStats(items), choiceStyle: activeStyle, usedBarcode, detectedSid };
-      drawAnnotatedScan(ctx, corners, H, layout, sf, state.currentScan, decoded.valid, sidPts, sidLayout.r * sf);
+      drawAnnotatedScan(ctx, corners, mapPt, layout, sf, state.currentScan, decoded, sidPts, sidLayout.r * sf, localAnchors.detectedMarks);
 
       document.getElementById('scanEmptyState').classList.add('hidden');
       canvas.classList.remove('hidden');
       const al = document.getElementById('alignmentStatus');
       al.classList.remove('hidden');
       al.className = corners.detected ? 'text-xs px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800' : 'text-xs px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800';
-      al.textContent = corners.detected ? 'ล็อกเป้าเล็ง QR 4 มุมและปรับแนวภาพด้วย Homography 3×3 สำเร็จ' : 'ไม่พบเป้าเล็งครบ 4 มุม — ลากจุดฟ้าเพื่อปรับให้ตรงเป้าเล็งได้';
+      const tmInfo = state.timingMarkLock ? ` • Timing Marks: ล็อกได้ ${localAnchors.foundCount}/${localAnchors.totalExpected} จุด` : '';
+      const procInfo = state.sauvolaLocal ? `Sauvola Local + คอนทราส ${state.contrastBoost}%` : (state.bwHighContrast ? `ขาว-ดำ ${state.contrastBoost}%` : 'ภาพสีปกติ');
+      al.textContent = corners.detected
+        ? `ล็อกเป้าเล็ง 8 จุดสำเร็จ (${procInfo}${tmInfo})`
+        : `ไม่พบเป้าเล็งครบ 4 มุม — ลากจุดฟ้า 4 มุมและจุดส้ม 4 ขอบให้ตรงเป้าเล็ง${tmInfo}`;
 
       const bc = document.getElementById('barcodeDecodeStatus');
       bc.classList.remove('hidden');
+      const bcFoundCnt = decoded.cornerStatus ? Object.values(decoded.cornerStatus).filter((c) => c.ok).length : 0;
       bc.className = decoded.valid ? 'text-xs px-3 py-2 rounded-lg bg-violet-50 border border-violet-200 text-violet-900 font-medium' : 'text-xs px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600';
-      bc.textContent = decoded.valid ? `ถอดรหัสบาร์โค้ดเฉลยสำเร็จ (${decoded.numQuestions} ข้อ • Checksum ถูกต้อง)` : `ไม่พบบาร์โค้ดเฉลย (${decoded.reason}) — ใช้เฉลยจากแท็บ 1`;
+      bc.textContent = decoded.valid
+        ? `ถอดรหัสบาร์โค้ดเฉลยสำเร็จ (${decoded.numQuestions} ข้อ • Checksum ถูกต้อง • ตรวจพบ ${bcFoundCnt}/4 มุม)`
+        : `ตรวจสอบตำแหน่งบาร์โค้ดพบความคมชัด ${bcFoundCnt}/4 มุม (${decoded.reason}) — ลากจุดฟ้า/ส้มให้กรอบม่วงตรงบาร์โค้ด หรือใช้เฉลยจากแท็บ 1`;
 
       renderScanResultsPanel();
-
-      if (state.autoSaveFastScan && state.matchedStudent && state.currentScan.blanks === 0 && state.currentScan.multiples === 0 && (!state.useBarcodeKey || usedBarcode)) {
-        setTimeout(() => { if (window.saveCurrentScanResult) window.saveCurrentScanResult(true); }, 350);
-      } else if (state.autoSaveFastScan && (!state.matchedStudent || state.currentScan.blanks > 0 || state.currentScan.multiples > 0)) {
-        showToast('หยุดรอบันทึกอัตโนมัติ: กรุณาตรวจสอบรหัสนักเรียนหรือข้อว่าง/ฝนซ้ำก่อนกดบันทึก', 'warning');
-      }
     }
 
     function computeScanStats(items) {
@@ -1835,25 +2569,81 @@
       return { items, score, total, percent, blanks, multiples, indicators };
     }
 
-    function drawAnnotatedScan(ctx, corners, H, layout, sf, scan, bcOk, sidPts, sidR) {
+    function drawAnnotatedScan(ctx, corners, mapPt, layout, sf, scan, decoded, sidPts, sidR, timingMarks = []) {
+      const bcOk = decoded && decoded.valid;
       ctx.save();
+      // Draw 8-point curved perimeter mesh outline
       ctx.strokeStyle = corners.detected ? '#0EA5E9' : '#F59E0B'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(corners.tl.x, corners.tl.y); ctx.lineTo(corners.tr.x, corners.tr.y); ctx.lineTo(corners.br.x, corners.br.y); ctx.lineTo(corners.bl.x, corners.bl.y); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = bcOk ? '#7C3AED' : '#94A3B8'; ctx.lineWidth = 2.5;
-      Object.values(BARCODE_BLOCKS).forEach((rect) => {
-        const pts = [applyHomography(H, (rect.x - FIDUCIALS.tl.x) / FID_W, (rect.y - FIDUCIALS.tl.y) / FID_H), applyHomography(H, (rect.x + BC_W - FIDUCIALS.tl.x) / FID_W, (rect.y - FIDUCIALS.tl.y) / FID_H), applyHomography(H, (rect.x + BC_W - FIDUCIALS.tl.x) / FID_W, (rect.y + BC_H - FIDUCIALS.tl.y) / FID_H), applyHomography(H, (rect.x - FIDUCIALS.tl.x) / FID_W, (rect.y + BC_H - FIDUCIALS.tl.y) / FID_H)];
+      ctx.beginPath();
+      const steps = 16;
+      const startP = mapPt(0, 0);
+      ctx.moveTo(startP.x, startP.y);
+      for (let i = 1; i <= steps; i++) { const p = mapPt(i / steps, 0); ctx.lineTo(p.x, p.y); }
+      for (let i = 1; i <= steps; i++) { const p = mapPt(1, i / steps); ctx.lineTo(p.x, p.y); }
+      for (let i = 1; i <= steps; i++) { const p = mapPt(1 - i / steps, 1); ctx.lineTo(p.x, p.y); }
+      for (let i = 1; i <= steps; i++) { const p = mapPt(0, 1 - i / steps); ctx.lineTo(p.x, p.y); }
+      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+
+      // Draw barcode alignment verification boxes
+      const activeBlocks = (decoded && decoded.mode === 'legacy') ? LEGACY_BARCODE_BLOCKS : BARCODE_BLOCKS;
+      const activeW = (decoded && decoded.mode === 'legacy') ? LEGACY_BC_W : BC_W;
+      const activeH = (decoded && decoded.mode === 'legacy') ? LEGACY_BC_H : BC_H;
+      ['tl', 'tr', 'bl', 'br'].forEach((k) => {
+        const rect = activeBlocks[k];
+        const blockOk = bcOk || (decoded && decoded.cornerStatus && decoded.cornerStatus[k] && decoded.cornerStatus[k].ok);
+        ctx.strokeStyle = bcOk ? '#7C3AED' : (blockOk ? '#A855F7' : '#F59E0B');
+        ctx.lineWidth = bcOk ? 3 : 2.2;
+        const pts = [
+          mapPt((rect.x - FIDUCIALS.tl.x) / FID_W, (rect.y - FIDUCIALS.tl.y) / FID_H),
+          mapPt((rect.x + activeW - FIDUCIALS.tl.x) / FID_W, (rect.y - FIDUCIALS.tl.y) / FID_H),
+          mapPt((rect.x + activeW - FIDUCIALS.tl.x) / FID_W, (rect.y + activeH - FIDUCIALS.tl.y) / FID_H),
+          mapPt((rect.x - FIDUCIALS.tl.x) / FID_W, (rect.y + activeH - FIDUCIALS.tl.y) / FID_H)
+        ];
         ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach((p) => ctx.lineTo(p.x, p.y)); ctx.closePath(); ctx.stroke();
       });
+
+      // Draw locked Local Anchor Timing Marks (Teal squares)
+      (timingMarks || []).forEach((m) => {
+        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 2;
+        ctx.strokeRect(m.x - 5, m.y - 4, 10, 8);
+      });
       sidPts.forEach((s) => { ctx.beginPath(); ctx.arc(s.pt.x, s.pt.y, Math.max(5, sidR * 1.05), 0, Math.PI * 2); ctx.strokeStyle = s.ok ? '#0EA5E9' : '#F59E0B'; ctx.lineWidth = 3; ctx.stroke(); });
-      [corners.tl, corners.tr, corners.bl, corners.br].forEach((pt) => { ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2); ctx.fillStyle = corners.detected ? '#0EA5E9' : '#F59E0B'; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5; ctx.stroke(); });
+
+      // 4 Corner handles (Blue circles)
+      [corners.tl, corners.tr, corners.bl, corners.br].forEach((pt) => {
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = corners.detected ? '#0EA5E9' : '#F59E0B'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5; ctx.stroke();
+      });
+      // 4 Edge Midpoint handles (Orange diamonds)
+      [corners.tm, corners.bm, corners.lm, corners.rm].filter(Boolean).forEach((pt) => {
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y - 10); ctx.lineTo(pt.x + 10, pt.y); ctx.lineTo(pt.x, pt.y + 10); ctx.lineTo(pt.x - 10, pt.y);
+        ctx.closePath();
+        ctx.fillStyle = '#F97316'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.2; ctx.stroke();
+      });
       const drawR = Math.max(5, Math.round(layout.bubbleR * sf * 1.05));
       scan.items.forEach((it) => {
+        const isProblem = it.status === 'blank' || it.status === 'multiple';
         it.bubbleScores.forEach((b) => {
           const isM = it.markedChoices.includes(b.choiceIdx), isC = b.choiceIdx === it.correct;
-          if (isM && it.status === 'correct') { ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#10B981'; ctx.lineWidth = 3.5; ctx.stroke(); }
-          else if (isM) { ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 3.5; ctx.stroke(); }
-          else if (isC && it.status === 'blank') { ctx.beginPath(); ctx.arc(b.x, b.y, drawR + 2, 0, Math.PI * 2); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.5; ctx.stroke(); }
-          else if (isC) { ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 2.5; ctx.stroke(); }
+          if (isM && it.status === 'correct') {
+            // ตอบถูก = สีเขียว
+            ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#10B981'; ctx.lineWidth = 3.5; ctx.stroke();
+          } else if (isM && it.status === 'multiple') {
+            // ฝนซ้ำ (ข้อที่มีปัญหา) = สีส้ม
+            ctx.beginPath(); ctx.arc(b.x, b.y, drawR + 1, 0, Math.PI * 2); ctx.strokeStyle = '#F97316'; ctx.lineWidth = 3.8; ctx.stroke();
+          } else if (isM && it.status === 'wrong') {
+            // ตอบผิด = สีแดง
+            ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 3.5; ctx.stroke();
+          } else if (isC && isProblem) {
+            // เฉลยของข้อที่มีปัญหา (ว่าง / ฝนซ้ำ) = สีส้ม
+            ctx.beginPath(); ctx.arc(b.x, b.y, drawR + 2, 0, Math.PI * 2); ctx.strokeStyle = '#F97316'; ctx.lineWidth = 3.5; ctx.stroke();
+          } else if (isC) {
+            // เฉลยของข้อที่ตอบผิด = วงสีฟ้าบางๆ
+            ctx.beginPath(); ctx.arc(b.x, b.y, drawR, 0, Math.PI * 2); ctx.strokeStyle = '#0284C7'; ctx.lineWidth = 2.5; ctx.stroke();
+          }
         });
       });
       ctx.restore();
@@ -1907,8 +2697,8 @@
       const listEl = document.getElementById('itemResultList'); listEl.innerHTML = '';
       scan.items.forEach((it) => {
         const row = document.createElement('div'); row.id = `scan-item-row-${it.q}`;
-        row.className = `py-2 px-1.5 flex items-center justify-between gap-2 rounded ${it.status === 'blank' || it.status === 'multiple' ? 'bg-rose-50/70' : ''}`;
-        const tag = it.status === 'correct' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">ถูก</span>' : it.status === 'blank' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">ว่าง</span>' : it.status === 'multiple' ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">ฝนซ้ำ</span>' : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">ผิด</span>';
+        row.className = `py-2 px-1.5 flex items-center justify-between gap-2 rounded ${it.status === 'blank' || it.status === 'multiple' ? 'bg-orange-50/80 border border-orange-200' : ''}`;
+        const tag = it.status === 'correct' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">ถูก</span>' : it.status === 'blank' ? '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 font-semibold">ว่าง</span>' : it.status === 'multiple' ? '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 font-semibold">ฝนซ้ำ</span>' : '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">ผิด</span>';
         const left = document.createElement('div'); left.className = 'flex items-center gap-1.5'; left.innerHTML = `<span class="font-bold text-[#0F2D59] w-9">ข้อ ${it.q}</span>${tag}<span class="text-slate-500">เฉลย: <b>${choices[it.correct]}</b></span>`;
         const right = document.createElement('div'); right.className = 'flex gap-1';
         choices.forEach((ch, cIdx) => {
@@ -1969,13 +2759,14 @@
       const tSub = document.getElementById('teacherFilterSubject');
       tSub.innerHTML = '<option value="ALL">ทุกรายวิชาที่สอน</option>' + allowed.map((s) => `<option value="${escapeHtml(s.subject_code)}">${escapeHtml(s.subject_name)}</option>`).join('');
 
-      const tRoom = document.getElementById('teacherFilterRoom');
-      const rooms = getAllowedRoomsForCurrentUser();
-      tRoom.innerHTML = '<option value="ALL">ทุกห้องที่สอน</option>' + rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('');
+      syncTeacherAnalyticsRoomsForSubject();
       const gbSub = document.getElementById('gbSubjectSelect');
-      const gbRoom = document.getElementById('gbRoomSelect');
-      if (gbSub) gbSub.innerHTML = allowed.map((s) => `<option value="${escapeHtml(s.subject_code)}">${escapeHtml(s.subject_name)}</option>`).join('');
-      if (gbRoom) gbRoom.innerHTML = rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('');
+      if (gbSub) {
+        const prevGbSub = gbSub.value;
+        gbSub.innerHTML = allowed.map((s) => `<option value="${escapeHtml(s.subject_code)}">${escapeHtml(s.subject_name)} (${escapeHtml(s.subject_code)})</option>`).join('');
+        if (allowed.some((s) => s.subject_code === prevGbSub)) gbSub.value = prevGbSub;
+      }
+      syncGradebookRoomsForSubject();
       const scanSub = document.getElementById('scanSubjectSelect');
       if (scanSub) {
         const prevSS = scanSub.value;
@@ -1983,12 +2774,7 @@
         if (allowed.some((s) => s.subject_code === prevSS)) scanSub.value = prevSS;
         else if (allowed.some((s) => s.subject_code === state.config.subjectCode)) scanSub.value = state.config.subjectCode;
       }
-      const scanTR = document.getElementById('scanTargetRoomSelect');
-      if (scanTR) {
-        const prevTR = scanTR.value;
-        scanTR.innerHTML = rooms.map((rm) => `<option value="${escapeHtml(rm)}">${escapeHtml(rm)}</option>`).join('');
-        if (rooms.includes(prevTR)) scanTR.value = prevTR;
-      }
+      syncScannerRoomsForSubject();
       const indSel = document.getElementById('indMgmtSubjectSelect');
       if (indSel) {
         const prevInd = indSel.value;
@@ -2122,7 +2908,7 @@
       if (!targetSubjs.length) {
         bars.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อมูลรายวิชา</p>';
       } else {
-        targetSubjs.forEach((subj) => {
+        targetSubjs.forEach((subj, sIdx) => {
           const subjRows = rows.filter((r) => r.subject_code === subj.subject_code);
           const indAgg = {};
           (subj.indicators || []).forEach((indName) => {
@@ -2134,44 +2920,64 @@
             indAgg[ind.indicator].t += ind.total;
             if (ind.percent < 60) indAgg[ind.indicator].weak.push(`${r.student_name} (${ind.percent}%)`);
           }));
-          const sorted = Object.values(indAgg).map((x) => ({ ...x, pct: x.t ? Math.round((x.c / x.t) * 100) : null })).sort((a, b) => {
+          const allSorted = Object.values(indAgg).map((x) => ({ ...x, pct: x.t ? Math.round((x.c / x.t) * 100) : null })).sort((a, b) => {
             if (a.pct === null && b.pct === null) return a.indicator.localeCompare(b.indicator);
             if (a.pct === null) return 1;
             if (b.pct === null) return -1;
             return a.pct - b.pct;
           });
-          totalCritCount += sorted.filter((x) => x.pct !== null && x.pct < 50).length;
+          const subjCritCnt = allSorted.filter((x) => x.pct !== null && x.pct < 50).length;
+          const subjPassCnt = allSorted.filter((x) => x.pct !== null && x.pct >= 75).length;
+          totalCritCount += subjCritCnt;
 
-          const card = document.createElement('div');
-          card.className = 'rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5';
+          const filteredInds = allSorted.filter((ind) => {
+            if (state.teacherIndStatusFilter === 'CRIT') return ind.pct !== null && ind.pct < 50;
+            if (state.teacherIndStatusFilter === 'DEV') return ind.pct !== null && ind.pct >= 50 && ind.pct < 75;
+            return true;
+          });
+
+          const details = document.createElement('details');
+          details.className = 'rounded-xl border border-slate-200 bg-slate-50/60 overflow-hidden';
+          if (sIdx === 0 || targetSubjs.length === 1 || state.teacherIndStatusFilter !== 'ALL') details.open = true;
+
           const avgSubj = subjRows.length ? Math.round(subjRows.reduce((s, r) => s + r.percent, 0) / subjRows.length) : null;
           const sc = avgSubj !== null ? getStatusColor(avgSubj) : { softBg: 'bg-slate-200', text: 'text-slate-600' };
-          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-            <div class="font-bold text-sm text-[#0F2D59]">${escapeHtml(subj.subject_code)} — ${escapeHtml(subj.subject_name)} (${escapeHtml(subj.grade)})</div>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${sc.softBg} ${sc.text}">${avgSubj !== null ? 'เฉลี่ย ' + avgSubj + '%' : 'รอผลสอบ'}</span>
-          </div>`;
+
+          const summary = document.createElement('summary');
+          summary.className = 'cursor-pointer select-none px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-white hover:bg-slate-50 border-b border-slate-100';
+          summary.innerHTML = `<div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-[#0F2D59] border border-sky-200">${escapeHtml(subj.subject_code)}</span>
+              <span class="font-bold text-sm text-[#0F2D59] truncate">${escapeHtml(subj.subject_name)} (${escapeHtml(subj.grade)})</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">${allSorted.length} ตัวชี้วัด</span>
+              ${subjCritCnt ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">วิกฤต ${subjCritCnt}</span>` : ''}
+              ${subjPassCnt ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ผ่าน ${subjPassCnt}</span>` : ''}
+              <span class="font-bold px-2 py-0.5 rounded-full ${sc.softBg} ${sc.text}">${avgSubj !== null ? 'เฉลี่ย ' + avgSubj + '%' : 'รอผลสอบ'}</span>
+            </div>`;
+          details.appendChild(summary);
 
           const listWrap = document.createElement('div');
-          listWrap.className = 'space-y-2';
-          if (!sorted.length) {
-            listWrap.innerHTML = '<p class="text-xs text-slate-400">ยังไม่มีตัวชี้วัดในรายวิชานี้</p>';
+          listWrap.className = 'p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2';
+          if (!filteredInds.length) {
+            listWrap.innerHTML = '<p class="text-xs text-slate-400 col-span-full py-1">ไม่มีตัวชี้วัดในเงื่อนไขที่เลือก</p>';
           } else {
-            sorted.forEach((ind) => {
+            filteredInds.forEach((ind) => {
               const w = document.createElement('div');
               if (ind.pct === null) {
-                w.className = 'border border-dashed border-slate-300 rounded-xl p-2.5 bg-white/80';
-                w.innerHTML = `<div class="flex justify-between text-xs"><span class="font-bold text-[#0F2D59]">${escapeHtml(ind.indicator)}</span><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-medium">รอผลสอบ</span></div>`;
+                w.className = 'border border-dashed border-slate-300 rounded-lg px-2.5 py-2 bg-white/80 flex items-center justify-between gap-2 text-xs';
+                w.innerHTML = `<span class="font-semibold text-[#0F2D59] truncate">${escapeHtml(ind.indicator)}</span><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] whitespace-nowrap">รอผลสอบ</span>`;
               } else {
                 const c = getStatusColor(ind.pct);
-                w.className = 'border border-slate-200 rounded-xl p-2.5 bg-white cursor-pointer hover:border-sky-300';
-                w.innerHTML = `<div class="flex justify-between text-xs mb-1"><span class="font-bold text-[#0F2D59]">${escapeHtml(ind.indicator)}</span><span class="font-bold ${c.text}">เฉลี่ย ${ind.pct}% (ซ่อมเสริม ${ind.weak.length} คน)</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="${c.bg} h-full" style="width:${ind.pct}%"></div></div><div class="hidden mt-2 pt-2 border-t border-slate-100 text-xs text-rose-700">${ind.weak.length ? 'นักเรียนซ่อมเสริม: ' + ind.weak.map(escapeHtml).join(', ') : 'ผ่านเกณฑ์ทุกคน'}</div>`;
+                w.className = 'border border-slate-200 rounded-lg p-2.5 bg-white cursor-pointer hover:border-sky-300 space-y-1';
+                w.innerHTML = `<div class="flex justify-between items-center gap-1.5 text-xs"><span class="font-bold text-[#0F2D59] truncate" title="${escapeHtml(ind.indicator)}">${escapeHtml(ind.indicator)}</span><span class="font-bold ${c.text} whitespace-nowrap">${ind.pct}%</span></div><div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="${c.bg} h-full" style="width:${ind.pct}%"></div></div><div class="text-[10px] text-slate-500 flex justify-between"><span>ซ่อมเสริม ${ind.weak.length} คน</span><span class="text-sky-600">คลิกดูชื่อ</span></div><div class="hidden mt-1.5 pt-1.5 border-t border-slate-100 text-[11px] text-rose-700">${ind.weak.length ? ind.weak.map(escapeHtml).join(', ') : 'ผ่านเกณฑ์ทุกคน'}</div>`;
                 w.addEventListener('click', () => w.lastElementChild.classList.toggle('hidden'));
               }
               listWrap.appendChild(w);
             });
           }
-          card.appendChild(listWrap);
-          bars.appendChild(card);
+          details.appendChild(listWrap);
+          bars.appendChild(details);
         });
       }
       document.getElementById('tKpiCrit').textContent = `${totalCritCount} ตัวชี้วัด`;
@@ -2311,10 +3117,31 @@
       document.getElementById('eKpiTotal').textContent = `${rows.length} รายการ`;
 
       const subAgg = {};
-      rows.forEach((r) => { if (!subAgg[r.subject_code]) subAgg[r.subject_code] = { name: r.subject_name, sum: 0, cnt: 0 }; subAgg[r.subject_code].sum += r.percent; subAgg[r.subject_code].cnt++; });
+      rows.forEach((r) => {
+        if (!subAgg[r.subject_code]) {
+          const sMeta = state.db.subjects.find((x) => x.subject_code === r.subject_code);
+          const gr = sMeta?.grade || r.grade || (r.room ? r.room.split('/')[0] : '-');
+          subAgg[r.subject_code] = { code: r.subject_code, name: sMeta?.subject_name || r.subject_name, grade: gr, sum: 0, cnt: 0 };
+        }
+        subAgg[r.subject_code].sum += r.percent;
+        subAgg[r.subject_code].cnt++;
+      });
       const subList = Object.values(subAgg).map((x) => ({ ...x, avg: Math.round(x.sum / x.cnt) })).sort((a, b) => a.avg - b.avg);
       document.getElementById('eKpiLowSubj').textContent = `${subList.filter((x) => x.avg < 65).length} วิชา`;
-      document.getElementById('execLowSubjectsList').innerHTML = subList.length ? subList.map((s) => { const c = getStatusColor(s.avg); return `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-bold text-[#0F2D59]">${escapeHtml(s.name)}</span><span class="font-bold ${c.text}">เฉลี่ย ${s.avg}% (${s.cnt} คน)</span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="${c.bg} h-full" style="width:${s.avg}%"></div></div></div>`; }).join('') : '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อมูล</p>';
+      document.getElementById('execLowSubjectsList').innerHTML = subList.length ? subList.map((s) => {
+        const c = getStatusColor(s.avg);
+        return `<div class="p-2.5 rounded-xl border border-slate-100 bg-slate-50/60 space-y-1.5">
+          <div class="flex items-start justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-[#0F2D59] border border-sky-200">${escapeHtml(s.code)}</span>
+              <span class="font-bold text-[#0F2D59]">${escapeHtml(s.name)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 font-semibold">${escapeHtml(s.grade)}</span>
+            </div>
+            <span class="font-bold ${c.text} whitespace-nowrap">เฉลี่ย ${s.avg}% (${s.cnt} คน)</span>
+          </div>
+          <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200/70"><div class="${c.bg} h-full" style="width:${s.avg}%"></div></div>
+        </div>`;
+      }).join('') : '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีข้อมูล</p>';
 
       // Group by Grade (ป.1 - ป.6) -> Subject -> Indicators
       const hm = document.getElementById('execHeatmapContainer');
@@ -2327,8 +3154,22 @@
       const gradeOrder = (g) => { const m = String(g).match(/\d+/); return m ? Number(m[0]) : 99; };
       const grades = Array.from(gradeSet).sort((a, b) => gradeOrder(a) - gradeOrder(b) || a.localeCompare(b));
 
+      const tabsBar = document.getElementById('execGradeTabsBar');
+      if (state.execGradeTab !== 'ALL' && !grades.includes(state.execGradeTab)) state.execGradeTab = 'ALL';
+      if (tabsBar) {
+        tabsBar.innerHTML = [`<button type="button" data-exec-grade="ALL" class="exec-grade-tab px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${state.execGradeTab === 'ALL' ? 'bg-[#0F2D59] text-white border-[#0F2D59]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">ทุกชั้น (${grades.length})</button>`]
+          .concat(grades.map((g) => `<button type="button" data-exec-grade="${escapeHtml(g)}" class="exec-grade-tab px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${state.execGradeTab === g ? 'bg-[#0F2D59] text-white border-[#0F2D59]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${escapeHtml(g)}</button>`))
+          .join('');
+        tabsBar.querySelectorAll('.exec-grade-tab').forEach((btn) => btn.addEventListener('click', () => {
+          state.execGradeTab = btn.dataset.execGrade;
+          renderExecutiveDashboard();
+        }));
+      }
+
       let crit = 0;
       const sectionsHtml = [];
+      const visibleGrades = state.execGradeTab === 'ALL' ? grades : grades.filter((g) => g === state.execGradeTab);
+
       grades.forEach((grade) => {
         const gradeSubjectsMap = new Map();
         state.db.subjects
@@ -2348,7 +3189,10 @@
           ...gradeRows.map((r) => r.room)
         ])).filter((rm) => roomF === 'ALL' || rm === roomF).sort();
 
-        const subjBlocks = gradeSubjects.map((subj) => {
+        const isVisibleGrade = visibleGrades.includes(grade);
+        const subjBlocks = [];
+
+        gradeSubjects.forEach((subj, sIdx) => {
           const sRows = gradeRows.filter((r) => r.subject_code === subj.subject_code);
           const indSet = new Set(subj.indicators || []);
           const cell = {};
@@ -2358,46 +3202,97 @@
             if (!cell[k]) cell[k] = { c: 0, t: 0 };
             cell[k].c += ind.correct; cell[k].t += ind.total;
           }));
-          const inds = Array.from(indSet).sort();
-          inds.forEach((ind) => {
+
+          const indItems = Array.from(indSet).map((ind) => {
             let c = 0, t = 0;
-            gradeRooms.forEach((rm) => { const v = cell[`${rm}||${ind}`]; if (v) { c += v.c; t += v.t; } });
-            if (t && (c / t) * 100 < 50) crit++;
+            const roomBadges = [];
+            gradeRooms.forEach((rm) => {
+              const v = cell[`${rm}||${ind}`];
+              if (v && v.t) {
+                c += v.c; t += v.t;
+                roomBadges.push({ rm, p: Math.round((v.c / v.t) * 100) });
+              }
+            });
+            const pct = t ? Math.round((c / t) * 100) : null;
+            if (pct !== null && pct < 50) crit++;
+            return { ind, pct, roomBadges };
+          }).sort((a, b) => {
+            if (a.pct === null && b.pct === null) return a.ind.localeCompare(b.ind);
+            if (a.pct === null) return 1;
+            if (b.pct === null) return -1;
+            return a.pct - b.pct;
           });
-          const pendingInds = inds.filter((ind) => !gradeRooms.some((rm) => cell[`${rm}||${ind}`]?.t > 0));
+
+          if (!isVisibleGrade) return;
+
+          const subjCrit = indItems.filter((x) => x.pct !== null && x.pct < 50).length;
+          const subjDev = indItems.filter((x) => x.pct !== null && x.pct >= 50 && x.pct < 75).length;
+          const subjPass = indItems.filter((x) => x.pct !== null && x.pct >= 75).length;
+          const filteredInds = indItems.filter((x) => {
+            if (state.execIndStatusFilter === 'CRIT') return x.pct !== null && x.pct < 50;
+            if (state.execIndStatusFilter === 'DEV') return x.pct !== null && x.pct >= 50 && x.pct < 75;
+            if (state.execIndStatusFilter === 'PASS') return x.pct !== null && x.pct >= 75;
+            return true;
+          });
+
           const sAvg = sRows.length ? Math.round(sRows.reduce((acc, r) => acc + r.percent, 0) / sRows.length) : null;
           const sc = sAvg !== null ? getStatusColor(sAvg) : { softBg: 'bg-slate-200', text: 'text-slate-600' };
+          const shouldOpenSubj = (state.execGradeTab !== 'ALL' && sIdx === 0) || (state.execIndStatusFilter !== 'ALL' && filteredInds.length > 0);
 
-          let bodyHtml = '';
-          if (!inds.length) {
-            bodyHtml = '<p class="text-xs text-slate-400 py-2">ยังไม่ได้กำหนดตัวชี้วัดในรายวิชานี้</p>';
-          } else if (!gradeRooms.length) {
-            bodyHtml = `<div class="flex flex-wrap gap-1.5 py-1">${inds.map((i) => `<span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-xs">${escapeHtml(i)} (รอผลสอบ)</span>`).join('')}</div>`;
-          } else {
-            bodyHtml = `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead><tr class="bg-slate-50 border-b border-slate-200"><th class="py-1.5 px-2 text-left font-bold text-[#0F2D59] whitespace-nowrap">ห้องเรียน</th>${inds.map((i) => { const isP = pendingInds.includes(i); return `<th class="py-1.5 px-2 text-center font-semibold ${isP ? 'text-slate-400' : 'text-slate-600'} whitespace-nowrap">${escapeHtml(i)}${isP ? '<div class="text-[10px] font-normal">รอผลสอบ</div>' : ''}</th>`; }).join('')}</tr></thead><tbody class="divide-y divide-slate-100">${gradeRooms.map((rm) => `<tr><td class="py-1.5 px-2 font-bold text-[#0F2D59] whitespace-nowrap">${escapeHtml(rm)}</td>${inds.map((ind) => { const v = cell[`${rm}||${ind}`]; if (!v || !v.t) return '<td class="py-1.5 px-2 text-center text-slate-300">-</td>'; const p = Math.round((v.c / v.t) * 100); const cls = p < 50 ? 'bg-rose-100 text-rose-800 font-bold' : p < 75 ? 'bg-amber-100 text-amber-800 font-semibold' : 'bg-emerald-100 text-emerald-800 font-semibold'; return `<td class="py-1.5 px-2 text-center"><span class="inline-block px-2 py-0.5 rounded ${cls}">${p}%</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-          }
+          const bodyHtml = !indItems.length
+            ? '<p class="text-xs text-slate-400 py-1">ยังไม่ได้กำหนดตัวชี้วัดในรายวิชานี้</p>'
+            : !filteredInds.length
+              ? '<p class="text-xs text-slate-400 py-1">ไม่มีตัวชี้วัดในสถานะที่เลือก</p>'
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${filteredInds.map((item) => {
+                  if (item.pct === null) {
+                    return `<div class="px-2.5 py-2 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-xs">
+                      <span class="font-semibold text-slate-700 truncate">${escapeHtml(item.ind)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] whitespace-nowrap">รอผลสอบ</span>
+                    </div>`;
+                  }
+                  const ic = getStatusColor(item.pct);
+                  return `<div class="p-2.5 rounded-lg border ${ic.border} ${ic.softBg} space-y-1">
+                    <div class="flex items-center justify-between gap-1.5 text-xs">
+                      <span class="font-bold text-[#0F2D59] truncate" title="${escapeHtml(item.ind)}">${escapeHtml(item.ind)}</span>
+                      <span class="font-bold ${ic.text} whitespace-nowrap">${item.pct}%</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">${item.roomBadges.map((rb) => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/90 border border-slate-200 text-slate-700 font-medium">${escapeHtml(rb.rm)}: <b>${rb.p}%</b></span>`).join('')}</div>
+                  </div>`;
+                }).join('')}</div>`;
 
-          return `<div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-xs sm:text-sm text-[#0F2D59]">วิชา${escapeHtml(subj.subject_name)} <span class="text-slate-400 font-mono text-xs">(${escapeHtml(subj.subject_code)})</span></div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${sc.softBg} ${sc.text}">${sAvg !== null ? 'เฉลี่ย ' + sAvg + '%' : 'รอผลสอบ'}</span>
-            </div>
-            ${bodyHtml}
-          </div>`;
-        }).join('');
+          subjBlocks.push(`<details class="rounded-xl border border-slate-200 bg-white overflow-hidden" ${shouldOpenSubj ? 'open' : ''}>
+            <summary class="cursor-pointer select-none px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(subj.subject_code)}</span>
+                <span class="font-bold text-xs sm:text-sm text-[#0F2D59] truncate">${escapeHtml(subj.subject_name)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${indItems.length} ตัวชี้วัด</span>
+                ${subjCrit ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">วิกฤต ${subjCrit}</span>` : ''}
+                ${subjDev ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">พัฒนา ${subjDev}</span>` : ''}
+                ${subjPass ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ผ่าน ${subjPass}</span>` : ''}
+                <span class="font-bold px-2 py-0.5 rounded-full ${sc.softBg} ${sc.text}">${sAvg !== null ? 'เฉลี่ย ' + sAvg + '%' : 'รอผลสอบ'}</span>
+              </div>
+            </summary>
+            <div class="p-3 border-t border-slate-100 bg-slate-50/40">${bodyHtml}</div>
+          </details>`);
+        });
 
-        sectionsHtml.push(`<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-            <h4 class="font-bold text-base text-[#0F2D59]">${escapeHtml(grade)}</h4>
-            <span class="text-xs text-slate-500">${gradeSubjects.length} รายวิชา</span>
-          </div>
-          <div class="space-y-3">${subjBlocks}</div>
-        </div>`);
+        if (isVisibleGrade && subjBlocks.length) {
+          const openGrade = state.execGradeTab !== 'ALL' || sectionsHtml.length === 0 || state.execIndStatusFilter !== 'ALL';
+          sectionsHtml.push(`<details class="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden" ${openGrade ? 'open' : ''}>
+            <summary class="cursor-pointer select-none px-4 py-3 flex items-center justify-between bg-slate-100/80 hover:bg-slate-100 border-b border-slate-200">
+              <span class="font-bold text-sm sm:text-base text-[#0F2D59]">${escapeHtml(grade)}</span>
+              <span class="text-xs font-semibold text-slate-500">${gradeSubjects.length} รายวิชา (คลิกเพื่อย่อ/ขยาย)</span>
+            </summary>
+            <div class="p-3 space-y-2.5">${subjBlocks.join('')}</div>
+          </details>`);
+        }
       });
 
       document.getElementById('eKpiCritInd').textContent = `${crit} ตัวชี้วัด`;
       hm.innerHTML = sectionsHtml.length
-        ? `<div class="space-y-4">${sectionsHtml.join('')}</div>`
+        ? `<div class="space-y-3">${sectionsHtml.join('')}</div>`
         : '<p class="text-xs text-slate-400 text-center py-6">ยังไม่มีข้อมูล</p>';
 
       // Executive Subject Total Score & Grade Summary Table
@@ -2918,7 +3813,231 @@
       }));
     }
 
+    function isMyCreatedExam(ex) {
+      if (!ex || !state.currentUser) return false;
+      const uid = String(state.currentUser.user_id || '').trim();
+      const uname = String(state.currentUser.username || '').trim().toLowerCase();
+      const creator = String(ex.created_by || '').trim();
+      if (!creator) return false;
+      return creator === uid || creator.toLowerCase() === uname;
+    }
+
+    function getMyCreatedExams() {
+      return (state.db.exams || [])
+        .filter((ex) => isMyCreatedExam(ex))
+        .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    }
+
+    function updateMySheetLibraryBadge() {
+      const badge = document.getElementById('mySheetLibraryCountBadge');
+      if (badge) badge.textContent = String(getMyCreatedExams().length);
+    }
+
+    function updateEditingExamBanner() {
+      const banner = document.getElementById('editingExamBanner');
+      const txt = document.getElementById('editingExamBannerText');
+      const saveBtn = document.getElementById('btnSaveExamBlueprint');
+      if (!banner || !txt) return;
+      if (!state.editingExamId) {
+        banner.classList.add('hidden');
+        if (saveBtn) saveBtn.innerHTML = '<i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>บันทึกชุดข้อสอบ &amp; ตัวชี้วัด';
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      const ex = (state.db.exams || []).find((x) => x.exam_id === state.editingExamId);
+      txt.textContent = ex
+        ? `กำลังแก้ไขชุดกระดาษคำตอบ: ${ex.exam_title} (${ex.subject_code} • รหัส ${ex.exam_id}) — กด "บันทึกการแก้ไข" เพื่ออัปเดตชุดเดิม`
+        : `กำลังแก้ไขชุดกระดาษคำตอบรหัส ${state.editingExamId}`;
+      banner.classList.remove('hidden');
+      if (saveBtn) saveBtn.innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i>บันทึกการแก้ไขชุดนี้';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderExamObjectToCanvas(ex, targetCanvas, showKeyOverlay = false) {
+      const prevConfig = { ...state.config };
+      const prevKey = state.answerKey.map((k) => ({ ...k }));
+      try {
+        state.config.subjectCode = ex.subject_code;
+        state.config.examTitle = ex.exam_title || 'กระดาษคำตอบ';
+        state.config.numQuestions = Number(ex.num_questions || 20);
+        state.config.choiceStyle = ex.choice_style || 'thai4';
+        state.answerKey = Array.isArray(ex.answer_key) ? ex.answer_key.map((k) => ({ ...k })) : [];
+        syncAnswerKeyLength();
+        renderAnswerSheet(targetCanvas, null, null, showKeyOverlay);
+      } finally {
+        state.config = prevConfig;
+        state.answerKey = prevKey;
+      }
+    }
+
+    function downloadExamObjectPng(ex) {
+      const off = document.createElement('canvas');
+      renderExamObjectToCanvas(ex, off, false);
+      const safeName = String(ex.exam_title || ex.exam_id).replace(/[^ก-๙a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+      const a = document.createElement('a');
+      a.download = `MAC_KTK_${ex.subject_code}_${safeName}.png`;
+      a.href = off.toDataURL('image/png');
+      a.click();
+      showToast(`ดาวน์โหลดกระดาษคำตอบ "${ex.exam_title}" แล้ว`, 'success');
+    }
+
+    function printExamObjectSheet(ex) {
+      const off = document.createElement('canvas');
+      renderExamObjectToCanvas(ex, off, false);
+      document.getElementById('printImage').src = off.toDataURL('image/png');
+      document.getElementById('printArea').classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        document.getElementById('printArea').classList.add('hidden');
+      }, 120);
+    }
+
+    function loadExamIntoGeneratorForEdit(ex) {
+      const subjSel = document.getElementById('inputSubjectSelect');
+      if (subjSel && Array.from(subjSel.options).some((o) => o.value === ex.subject_code)) {
+        subjSel.value = ex.subject_code;
+      }
+      state.config.subjectCode = ex.subject_code;
+      state.config.examTitle = ex.exam_title || '';
+      state.config.numQuestions = Number(ex.num_questions || 20);
+      state.config.choiceStyle = ex.choice_style || 'thai4';
+      document.getElementById('inputExamTitle').value = state.config.examTitle;
+      document.getElementById('inputNumQuestions').value = String(state.config.numQuestions);
+      document.getElementById('inputChoiceStyle').value = state.config.choiceStyle;
+      state.answerKey = Array.isArray(ex.answer_key) ? ex.answer_key.map((k) => ({ ...k })) : [];
+      syncAnswerKeyLength();
+      state.editingExamId = ex.exam_id;
+      updateEditingExamBanner();
+      renderTeacherIndicatorChips();
+      renderAnswerKeyEditor();
+      renderAnswerSheet(document.getElementById('sheetPreviewCanvas'));
+      document.getElementById('mySheetLibraryModal').classList.add('hidden');
+      showToast(`เปิดแก้ไขชุด "${ex.exam_title}" แล้ว — แก้ไขเสร็จกด "บันทึกการแก้ไขชุดนี้"`, 'info');
+    }
+
+    function openMySheetPreview(ex) {
+      state.previewingExamId = ex.exam_id;
+      const subj = state.db.subjects.find((s) => s.subject_code === ex.subject_code);
+      const sLabel = subj ? `${subj.subject_code} ${subj.subject_name}` : ex.subject_code;
+      document.getElementById('mySheetPreviewTitle').textContent = `${sLabel} — ${ex.exam_title} (${ex.num_questions} ข้อ)`;
+      const chk = document.getElementById('chkPreviewShowKey');
+      if (chk) chk.checked = false;
+      renderExamObjectToCanvas(ex, document.getElementById('mySheetPreviewCanvas'), false);
+      document.getElementById('mySheetLibraryListView').classList.add('hidden');
+      document.getElementById('mySheetLibraryPreviewView').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMySheetLibraryModal() {
+      const box = document.getElementById('mySheetLibraryList');
+      const subFilter = document.getElementById('mySheetSubjectFilter');
+      if (!box) return;
+      const allMine = getMyCreatedExams();
+      updateMySheetLibraryBadge();
+
+      if (subFilter) {
+        const prevVal = subFilter.value || 'ALL';
+        const subCodes = Array.from(new Set(allMine.map((e) => e.subject_code)));
+        subFilter.innerHTML = '<option value="ALL">ทุกรายวิชาของฉัน (' + allMine.length + ')</option>' +
+          subCodes.map((code) => {
+            const s = state.db.subjects.find((x) => x.subject_code === code);
+            return `<option value="${escapeHtml(code)}">${escapeHtml(code)} ${escapeHtml(s ? s.subject_name : '')}</option>`;
+          }).join('');
+        subFilter.value = subCodes.includes(prevVal) ? prevVal : 'ALL';
+      }
+
+      const q = (document.getElementById('mySheetSearchInput')?.value || '').trim().toLowerCase();
+      const selSub = subFilter?.value || 'ALL';
+      const filtered = allMine.filter((ex) => {
+        if (selSub !== 'ALL' && ex.subject_code !== selSub) return false;
+        if (!q) return true;
+        const s = state.db.subjects.find((x) => x.subject_code === ex.subject_code);
+        const hay = `${ex.exam_title} ${ex.subject_code} ${s ? s.subject_name : ''} ${ex.exam_id}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = allMine.length
+          ? '<div class="text-center py-10 text-sm text-slate-400">ไม่พบชุดกระดาษคำตอบที่ตรงกับคำค้นหา</div>'
+          : '<div class="text-center py-12 space-y-2"><div class="text-sm font-semibold text-slate-500">คุณยังไม่ได้บันทึกกระดาษคำตอบไว้ในคลัง</div><div class="text-xs text-slate-400">ตั้งค่าข้อสอบในหน้านี้แล้วกดปุ่มสีเขียว "บันทึกชุดข้อสอบ &amp; ตัวชี้วัด" เพื่อเก็บไว้ใช้งานภายหลัง</div></div>';
+        return;
+      }
+
+      const styleNames = { thai4: 'ก ข ค ง', eng4: 'A B C D', eng5: 'A B C D E' };
+      box.innerHTML = filtered.map((ex) => {
+        const subj = state.db.subjects.find((s) => s.subject_code === ex.subject_code);
+        const subjName = subj ? subj.subject_name : ex.subject_code;
+        const gradeStr = subj?.grade || ex.grade || '';
+        const inds = Array.from(new Set((ex.answer_key || []).map((k) => k.indicator).filter(Boolean)));
+        const dtStr = ex.created_at ? new Date(ex.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+        const isEditingNow = state.editingExamId === ex.exam_id;
+        return `
+          <div class="p-4 rounded-xl border ${isEditingNow ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60'} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-violet-100 text-violet-800">${escapeHtml(ex.subject_code)}</span>
+                ${gradeStr ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-sky-100 text-sky-800">${escapeHtml(gradeStr)}</span>` : ''}
+                <span class="font-bold text-sm text-[#0F2D59] truncate">${escapeHtml(ex.exam_title)}</span>
+                ${isEditingNow ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">กำลังแก้ไข</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>วิชา: <strong>${escapeHtml(subjName)}</strong></span>
+                <span>จำนวน: <strong>${ex.num_questions} ข้อ</strong> (${styleNames[ex.choice_style] || ex.choice_style})</span>
+                <span>ปีการศึกษา: <strong>${escapeHtml(ex.academic_year || state.academicYear)}</strong></span>
+                ${dtStr ? `<span class="text-slate-400">บันทึก: ${escapeHtml(dtStr)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">ตัวชี้วัด (${inds.length}): ${inds.length ? inds.map(escapeHtml).join(', ') : 'ไม่ระบุ'}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 flex-shrink-0">
+              <button type="button" data-lib-view="${escapeHtml(ex.exam_id)}" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5"></i>เปิดดู</button>
+              <button type="button" data-lib-download="${escapeHtml(ex.exam_id)}" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i>ดาวน์โหลด</button>
+              <button type="button" data-lib-print="${escapeHtml(ex.exam_id)}" class="px-2.5 py-1.5 rounded-lg bg-[#0F2D59] hover:bg-[#163c73] text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i>พิมพ์</button>
+              <button type="button" data-lib-edit="${escapeHtml(ex.exam_id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i>แก้ไข</button>
+              <button type="button" data-lib-delete="${escapeHtml(ex.exam_id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+
+      box.querySelectorAll('[data-lib-view]').forEach((btn) => btn.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === btn.dataset.libView);
+        if (ex) openMySheetPreview(ex);
+      }));
+      box.querySelectorAll('[data-lib-download]').forEach((btn) => btn.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === btn.dataset.libDownload);
+        if (ex) downloadExamObjectPng(ex);
+      }));
+      box.querySelectorAll('[data-lib-print]').forEach((btn) => btn.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === btn.dataset.libPrint);
+        if (ex) printExamObjectSheet(ex);
+      }));
+      box.querySelectorAll('[data-lib-edit]').forEach((btn) => btn.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === btn.dataset.libEdit);
+        if (ex) loadExamIntoGeneratorForEdit(ex);
+      }));
+      box.querySelectorAll('[data-lib-delete]').forEach((btn) => btn.addEventListener('click', async () => {
+        const exId = btn.dataset.libDelete;
+        const idx = (state.db.exams || []).findIndex((x) => x.exam_id === exId && isMyCreatedExam(x));
+        if (idx < 0) return;
+        const ex = state.db.exams[idx];
+        if (!confirm(`ยืนยันการลบกระดาษคำตอบ "${ex.exam_title}" ออกจากคลังของคุณ?`)) return;
+        if (state.mode === 'live') {
+          try { await callAppsScript('delete_exam', { id: ex.exam_id }); } catch (err) { showToast('ลบกระดาษคำตอบบน Sheet ไม่สำเร็จ: ' + err.message, 'error'); return; }
+        }
+        state.db.exams.splice(idx, 1);
+        if (state.editingExamId === ex.exam_id) {
+          state.editingExamId = null;
+          updateEditingExamBanner();
+        }
+        populateScanExamBlueprints();
+        renderMySheetLibraryModal();
+        showToast('ลบกระดาษคำตอบออกจากคลังแล้ว', 'success');
+      }));
+    }
+
     function populateScanExamBlueprints() {
+      updateMySheetLibraryBadge();
       const sel = document.getElementById('scanExamBlueprintSelect');
       if (!sel) return;
       const subjCode = document.getElementById('scanSubjectSelect')?.value || state.config.subjectCode;
@@ -3095,9 +4214,51 @@
 
     function wireCornerDragging() {
       const canvas = document.getElementById('scanResultCanvas');
+      const ALL_KEYS = ['tl', 'tr', 'bl', 'br', 'tm', 'bm', 'lm', 'rm'];
+      const CORNER_KEYS = new Set(['tl', 'tr', 'bl', 'br']);
       const getPt = (e) => { const r = canvas.getBoundingClientRect(); const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: ((cx - r.left) / r.width) * canvas.width, y: ((cy - r.top) / r.height) * canvas.height }; };
-      const onS = (e) => { if (!state.lastCorners) return; const pt = getPt(e); let best = null, bd = 36; ['tl', 'tr', 'bl', 'br'].forEach((k) => { const d = Math.hypot(state.lastCorners[k].x - pt.x, state.lastCorners[k].y - pt.y); if (d < bd) { bd = d; best = k; } }); if (best) { e.preventDefault(); state.draggingCorner = best; if (!state.manualCorners) state.manualCorners = { tl: { ...state.lastCorners.tl }, tr: { ...state.lastCorners.tr }, bl: { ...state.lastCorners.bl }, br: { ...state.lastCorners.br } }; } };
-      const onM = (e) => { if (!state.draggingCorner || !state.manualCorners) return; e.preventDefault(); const pt = getPt(e); state.manualCorners[state.draggingCorner] = { x: Math.max(0, Math.min(canvas.width, pt.x)), y: Math.max(0, Math.min(canvas.height, pt.y)) }; gradeCurrentImage(); };
+      const onS = (e) => {
+        if (!state.lastCorners) return;
+        const pt = getPt(e); let best = null, bd = 36;
+        ALL_KEYS.forEach((k) => {
+          const c = state.lastCorners[k]; if (!c) return;
+          const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+          if (d < bd) { bd = d; best = k; }
+        });
+        if (best) {
+          e.preventDefault();
+          state.draggingCorner = best;
+          if (!state.manualCorners) {
+            state.manualCorners = {
+              tl: { ...state.lastCorners.tl }, tr: { ...state.lastCorners.tr },
+              bl: { ...state.lastCorners.bl }, br: { ...state.lastCorners.br },
+              tm: { ...state.lastCorners.tm }, bm: { ...state.lastCorners.bm },
+              lm: { ...state.lastCorners.lm }, rm: { ...state.lastCorners.rm },
+              bentMids: {}
+            };
+          }
+        }
+      };
+      const onM = (e) => {
+        if (!state.draggingCorner || !state.manualCorners) return;
+        e.preventDefault();
+        const pt = getPt(e);
+        const clamped = { x: Math.max(0, Math.min(canvas.width, pt.x)), y: Math.max(0, Math.min(canvas.height, pt.y)) };
+        state.manualCorners[state.draggingCorner] = clamped;
+        if (!CORNER_KEYS.has(state.draggingCorner)) {
+          if (!state.manualCorners.bentMids) state.manualCorners.bentMids = {};
+          state.manualCorners.bentMids[state.draggingCorner] = true;
+        } else {
+          // Keep unbent edge midpoints aligned to the new 4-corner perspective
+          const H = computeHomography(state.manualCorners);
+          const bent = state.manualCorners.bentMids || {};
+          if (!bent.tm) state.manualCorners.tm = applyHomography(H, 0.5, 0);
+          if (!bent.bm) state.manualCorners.bm = applyHomography(H, 0.5, 1);
+          if (!bent.lm) state.manualCorners.lm = applyHomography(H, 0, 0.5);
+          if (!bent.rm) state.manualCorners.rm = applyHomography(H, 1, 0.5);
+        }
+        gradeCurrentImage();
+      };
       const onE = () => { state.draggingCorner = null; };
       canvas.addEventListener('mousedown', onS); window.addEventListener('mousemove', onM); window.addEventListener('mouseup', onE);
       canvas.addEventListener('touchstart', onS, { passive: false }); window.addEventListener('touchmove', onM, { passive: false }); window.addEventListener('touchend', onE);
@@ -3223,19 +4384,13 @@
             }
             const gIdx = state.db.gradebook_scores.findIndex((g) => g.component_id === gbEntry.component_id && g.student_id === gbEntry.student_id);
             if (gIdx >= 0) state.db.gradebook_scores[gIdx] = gbEntry; else state.db.gradebook_scores.push(gbEntry);
-            state.fastScanCount++;
-            const fcEl = document.getElementById('fastScanSessionCount');
-            if (fcEl) fcEl.textContent = `ตรวจแล้วรอบนี้: ${state.fastScanCount} แผ่น`;
             resetScannerForNextStudent();
-            showToast(`${isAuto ? '⚡ บันทึกอัตโนมัติ ' : 'บันทึก '}${rec.student_name}: ${rec.score}/${rec.total} (${rec.percent}%) → ช่อง "${comp.name}" ได้ ${weightedScore}/${comp.max_score} คะแนน`, 'success');
+            showToast(`บันทึก ${rec.student_name}: ${rec.score}/${rec.total} (${rec.percent}%) → ช่อง "${comp.name}" ได้ ${weightedScore}/${comp.max_score} คะแนน`, 'success');
             return true;
           }
         }
-        state.fastScanCount++;
-        const fcEl = document.getElementById('fastScanSessionCount');
-        if (fcEl) fcEl.textContent = `ตรวจแล้วรอบนี้: ${state.fastScanCount} แผ่น`;
         resetScannerForNextStudent();
-        showToast(`${isAuto ? '⚡ บันทึกอัตโนมัติ ' : 'บันทึกคะแนน '}${rec.student_name} (${rec.score}/${rec.total}) แล้ว — พร้อมตรวจคนต่อไป`, 'success');
+        showToast(`บันทึกคะแนน ${rec.student_name} (${rec.score}/${rec.total}) แล้ว — พร้อมตรวจคนต่อไป`, 'success');
         return true;
       };
 
@@ -3245,10 +4400,6 @@
       document.getElementById('btnOpenCamera')?.addEventListener('click', () => camInp?.click());
       document.getElementById('btnPickGallery')?.addEventListener('click', () => fi.click());
       camInp?.addEventListener('change', (e) => { if (e.target.files[0]) { loadScan(e.target.files[0]); e.target.value = ''; } });
-      document.getElementById('toggleAutoSaveFastScan')?.addEventListener('change', (e) => {
-        state.autoSaveFastScan = e.target.checked;
-        showToast(state.autoSaveFastScan ? 'เปิดโหมดตรวจต่อเนื่อง (บันทึกอัตโนมัติเมื่อผ่าน 100%)' : 'ปิดโหมดตรวจต่อเนื่อง', 'info');
-      });
 
       document.getElementById('academicYearSelect')?.addEventListener('change', (e) => {
         state.academicYear = e.target.value;
@@ -3330,7 +4481,8 @@
       });
 
       // Filters
-      ['teacherFilterSubject', 'teacherFilterRoom'].forEach((id) => document.getElementById(id).addEventListener('change', renderTeacherAnalytics));
+      document.getElementById('teacherFilterSubject').addEventListener('change', () => { syncTeacherAnalyticsRoomsForSubject(); renderTeacherAnalytics(); });
+      document.getElementById('teacherFilterRoom').addEventListener('change', renderTeacherAnalytics);
       ['homeroomClassSelect', 'homeroomSubjectFilter', 'homeroomStudentFilter'].forEach((id) => document.getElementById(id).addEventListener('change', renderHomeroomView));
       ['execFilterRoom', 'execFilterSubject'].forEach((id) => document.getElementById(id).addEventListener('change', renderExecutiveDashboard));
 
@@ -3713,6 +4865,7 @@
         populateScanTargetComponentDropdown();
       });
       document.getElementById('scanSubjectSelect').addEventListener('change', () => {
+        syncScannerRoomsForSubject();
         populateScanExamBlueprints();
         populateScanTargetComponentDropdown();
         if (state.lastImage) gradeCurrentImage();
@@ -3730,7 +4883,8 @@
       document.getElementById('btnSaveExamBlueprint').addEventListener('click', () => {
         const subj = getCurrentSubjectObj();
         const examTitle = (state.config.examTitle || '').trim() || `ชุดข้อสอบ ${subj.subject_name}`;
-        const examId = 'EX' + String((state.db.exams?.length || 0) + 1).padStart(3, '0');
+        const isEdit = Boolean(state.editingExamId);
+        const examId = isEdit ? state.editingExamId : ('EX' + Date.now().toString(36).toUpperCase());
         const usedInds = Array.from(new Set(state.answerKey.map((k) => k.indicator).filter(Boolean)));
         pendingExamToSave = {
           exam_id: examId,
@@ -3741,9 +4895,12 @@
           academic_year: state.academicYear,
           num_questions: state.config.numQuestions,
           choice_style: state.config.choiceStyle,
-          answer_key: state.answerKey.map((k) => ({ ...k }))
+          answer_key: state.answerKey.map((k) => ({ ...k })),
+          created_by: String(state.currentUser?.user_id || ''),
+          created_at: new Date().toISOString()
         };
         document.getElementById('saveExamConfirmBody').innerHTML = `
+          ${isEdit ? '<div class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2">โหมดแก้ไข: จะอัปเดตทับชุดเดิมรหัส ' + escapeHtml(examId) + '</div>' : ''}
           <div><span class="font-bold text-[#0F2D59]">รหัสวิชา:</span> ${escapeHtml(subj.subject_code)}</div>
           <div><span class="font-bold text-[#0F2D59]">ชื่อวิชา:</span> ${escapeHtml(subj.subject_name)}</div>
           <div><span class="font-bold text-[#0F2D59]">ชื่อแบบทดสอบ:</span> ${escapeHtml(examTitle)}</div>
@@ -3759,16 +4916,64 @@
         document.getElementById('saveExamConfirmModal').classList.add('hidden');
       });
 
-      document.getElementById('btnConfirmSaveExam')?.addEventListener('click', () => {
+      document.getElementById('btnConfirmSaveExam')?.addEventListener('click', async () => {
         if (!pendingExamToSave) return;
         const ex = pendingExamToSave;
         pendingExamToSave = null;
         if (!state.db.exams) state.db.exams = [];
-        state.db.exams.push(ex);
-        if (state.mode === 'live') callAppsScript('save_exam', { exam: ex }).catch(() => {});
+        if (state.mode === 'live') {
+          try { await callAppsScript('save_exam', { exam: ex }); } catch (err) { showToast('บันทึกชุดข้อสอบขึ้น Sheet ไม่สำเร็จ: ' + err.message, 'error'); return; }
+        }
+        const existingIdx = state.db.exams.findIndex((x) => x.exam_id === ex.exam_id);
+        if (existingIdx >= 0) state.db.exams[existingIdx] = ex;
+        else state.db.exams.push(ex);
+        const wasEdit = Boolean(state.editingExamId && state.editingExamId === ex.exam_id);
+        state.editingExamId = null;
+        updateEditingExamBanner();
         populateScanExamBlueprints();
         document.getElementById('saveExamConfirmModal').classList.add('hidden');
-        showToast(`บันทึกชุดข้อสอบ "${ex.subject_code} ${ex.subject_name} — ${ex.exam_title}" เข้าคลังแล้ว`, 'success');
+        showToast(wasEdit
+          ? `อัปเดตกระดาษคำตอบ "${ex.exam_title}" ในคลังแล้ว`
+          : `บันทึกกระดาษคำตอบ "${ex.subject_code} ${ex.subject_name} — ${ex.exam_title}" เข้าคลังของคุณแล้ว`, 'success');
+      });
+
+      // My Saved Answer Sheets Library (Generator)
+      document.getElementById('btnOpenMySheetLibrary')?.addEventListener('click', () => {
+        document.getElementById('mySheetLibraryPreviewView').classList.add('hidden');
+        document.getElementById('mySheetLibraryListView').classList.remove('hidden');
+        renderMySheetLibraryModal();
+        document.getElementById('mySheetLibraryModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMySheetLibrary')?.addEventListener('click', () => {
+        document.getElementById('mySheetLibraryModal').classList.add('hidden');
+      });
+      document.getElementById('mySheetSearchInput')?.addEventListener('input', renderMySheetLibraryModal);
+      document.getElementById('mySheetSubjectFilter')?.addEventListener('change', renderMySheetLibraryModal);
+      document.getElementById('btnCancelEditingExam')?.addEventListener('click', () => {
+        state.editingExamId = null;
+        updateEditingExamBanner();
+        showToast('สลับเป็นโหมดสร้างชุดกระดาษคำตอบใหม่แล้ว', 'info');
+      });
+      document.getElementById('btnBackToMySheetList')?.addEventListener('click', () => {
+        state.previewingExamId = null;
+        document.getElementById('mySheetLibraryPreviewView').classList.add('hidden');
+        document.getElementById('mySheetLibraryListView').classList.remove('hidden');
+      });
+      document.getElementById('chkPreviewShowKey')?.addEventListener('change', (e) => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === state.previewingExamId);
+        if (ex) renderExamObjectToCanvas(ex, document.getElementById('mySheetPreviewCanvas'), e.target.checked);
+      });
+      document.getElementById('btnPreviewDownload')?.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === state.previewingExamId);
+        if (ex) downloadExamObjectPng(ex);
+      });
+      document.getElementById('btnPreviewPrint')?.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === state.previewingExamId);
+        if (ex) printExamObjectSheet(ex);
+      });
+      document.getElementById('btnPreviewEdit')?.addEventListener('click', () => {
+        const ex = getMyCreatedExams().find((x) => x.exam_id === state.previewingExamId);
+        if (ex) loadExamIntoGeneratorForEdit(ex);
       });
 
       document.getElementById('scanExamBlueprintSelect')?.addEventListener('change', renderScannerStep1Preview);
@@ -3781,7 +4986,8 @@
       });
       document.getElementById('inputSubjectSelect').addEventListener('change', populateScanTargetComponentDropdown);
       document.getElementById('scanTargetComponentSelect').addEventListener('change', updateScanWeightedPreview);
-      ['gbSubjectSelect', 'gbRoomSelect'].forEach((id) => document.getElementById(id).addEventListener('change', renderGradebook));
+      document.getElementById('gbSubjectSelect').addEventListener('change', () => { syncGradebookRoomsForSubject(); renderGradebook(); });
+      document.getElementById('gbRoomSelect').addEventListener('change', renderGradebook);
 
       const addComp = async (term, nameId, maxId) => {
         const subCode = document.getElementById('gbSubjectSelect').value;
@@ -3832,7 +5038,57 @@
         showToast('ส่งออกตารางเก็บคะแนนและตัดเกรดแล้ว', 'success');
       });
 
+      document.getElementById('chkBwHighContrast')?.addEventListener('change', (e) => {
+        state.bwHighContrast = e.target.checked;
+        const wrap = document.getElementById('contrastSliderWrap');
+        if (wrap) wrap.classList.toggle('opacity-50', !state.bwHighContrast);
+        if (state.lastImage) gradeCurrentImage();
+      });
+      document.getElementById('contrastSlider')?.addEventListener('input', (e) => {
+        state.contrastBoost = parseInt(e.target.value, 10);
+        const vEl = document.getElementById('contrastValue');
+        if (vEl) vEl.textContent = `${state.contrastBoost}%`;
+        if (state.lastImage && state.bwHighContrast) gradeCurrentImage();
+      });
+      document.getElementById('chkSauvolaLocal')?.addEventListener('change', (e) => {
+        state.sauvolaLocal = e.target.checked;
+        if (state.lastImage) gradeCurrentImage();
+      });
+      document.getElementById('chkTimingMarkLock')?.addEventListener('change', (e) => {
+        state.timingMarkLock = e.target.checked;
+        if (state.lastImage) gradeCurrentImage();
+      });
+      document.getElementById('chkPencilAntiGlare')?.addEventListener('change', (e) => {
+        state.pencilAntiGlare = e.target.checked;
+        if (state.lastImage) gradeCurrentImage();
+      });
+
+      document.querySelectorAll('.t-ind-filter-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.teacherIndStatusFilter = btn.dataset.tIndFilter;
+        document.querySelectorAll('.t-ind-filter-btn').forEach((b) => {
+          const active = b.dataset.tIndFilter === state.teacherIndStatusFilter;
+          b.className = active
+            ? 't-ind-filter-btn px-2.5 py-1 rounded-full font-semibold bg-[#0F2D59] text-white'
+            : 't-ind-filter-btn px-2.5 py-1 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        });
+        renderTeacherAnalytics();
+      }));
+
+      document.querySelectorAll('.e-ind-filter-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.execIndStatusFilter = btn.dataset.eIndFilter;
+        document.querySelectorAll('.e-ind-filter-btn').forEach((b) => {
+          const active = b.dataset.eIndFilter === state.execIndStatusFilter;
+          b.className = active
+            ? 'e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-[#0F2D59] text-white'
+            : 'e-ind-filter-btn px-2 py-0.5 rounded-full font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        });
+        renderExecutiveDashboard();
+      }));
+
+      document.getElementById('academicYearSelect')?.addEventListener('change', () => saveSessionState());
+
       if (window.lucide) window.lucide.createIcons();
+      tryRestoreSession();
     }
 
     window.addEventListener('DOMContentLoaded', init);
