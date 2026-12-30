@@ -6,6 +6,7 @@
   <title>MAC System — โรงเรียนอนุบาลคำตากล้า (รหัส 6 หลัก • 100 ข้อ)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -51,13 +52,14 @@
         <p class="text-sm text-slate-500">Master Academic Compass • รหัส 6 หลัก • สูงสุด 100 ข้อ</p>
       </div>
 
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
         <span class="font-semibold text-emerald-800 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
           ระบบใช้งานจริง (Production)
         </span>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[11px]">Google Sheet</span>
+        <button id="btnLoginTestConn" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-semibold text-[11px] transition-colors">ทดสอบเชื่อมต่อ</button>
       </div>
+      <div id="loginErrorBox" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 space-y-1"></div>
 
       <form id="loginForm" class="space-y-4">
         <div>
@@ -762,10 +764,64 @@
           </div>
         </div>
 
-        <!-- Admin Students (6 digits, Split Grade & Room, Filter & Search) -->
+        <!-- Admin Students (6 digits, Split Grade & Room, Bulk Import CSV/Excel, Filter & Search) -->
         <div id="admin-sub-students" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="adminStudentFormTitle" class="font-bold text-[#0F2D59]">เพิ่ม / แก้ไขข้อมูลนักเรียน (รหัสประจำตัว 6 หลัก)</h3>
+          <!-- Bulk Import CSV / Excel Panel -->
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-4 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div>
+                <h4 class="font-bold text-sm text-[#0F2D59] flex items-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                  นำเข้าข้อมูลนักเรียนจำนวนมาก (Import CSV / Excel)
+                </h4>
+                <p class="text-xs text-slate-600 mt-0.5">รองรับไฟล์ <span class="font-semibold">.xlsx, .xls, .csv</span> — ระบบคงเลข 0 นำหน้ารหัส 6 หลักให้อัตโนมัติ และรวมชั้นกับห้องเป็นรูปแบบ ป.3/1</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnDownloadStudentXlsxTemplate" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  ดาวน์โหลดแบบฟอร์ม Excel (.xlsx)
+                </button>
+                <button id="btnDownloadStudentCsvTemplate" type="button" class="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-sky-800 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  แบบฟอร์ม CSV (.csv)
+                </button>
+                <label for="adminStudentImportFile" class="cursor-pointer px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  อัปโหลดไฟล์ CSV / Excel
+                </label>
+                <input id="adminStudentImportFile" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
+              </div>
+            </div>
+
+            <!-- Live Preview Box for Uploaded File -->
+            <div id="studentImportPreviewBox" class="hidden bg-white rounded-xl border border-slate-200 p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="studentImportSummary" class="flex flex-wrap items-center gap-2 text-xs"></div>
+                <div class="flex items-center gap-2">
+                  <button id="btnCancelStudentImport" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">ยกเลิก</button>
+                  <button id="btnConfirmStudentImport" type="button" class="px-4 py-1.5 rounded-lg bg-[#0F2D59] hover:bg-[#173f7a] disabled:opacity-50 text-white text-xs font-semibold">ยืนยันนำเข้าลงฐานข้อมูล</button>
+                </div>
+              </div>
+              <div class="max-h-56 overflow-y-auto border border-slate-100 rounded-lg">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th class="py-1.5 px-2.5">แถว</th>
+                      <th class="py-1.5 px-2.5">รหัส 6 หลัก</th>
+                      <th class="py-1.5 px-2.5">คำนำหน้า</th>
+                      <th class="py-1.5 px-2.5">ชื่อ-นามสกุล</th>
+                      <th class="py-1.5 px-2.5">ห้อง</th>
+                      <th class="py-1.5 px-2.5">สถานะ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentImportPreviewTbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <h3 id="adminStudentFormTitle" class="font-bold text-[#0F2D59]">เพิ่ม / แก้ไขข้อมูลนักเรียนรายบุคคล (รหัสประจำตัว 6 หลัก)</h3>
             <button id="btnCancelEditStudent" type="button" class="hidden text-xs text-slate-500 hover:underline">ยกเลิกการแก้ไข</button>
           </div>
           <form id="adminStudentForm" class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
@@ -1125,24 +1181,44 @@
       const url = (document.getElementById('gsWebAppUrl')?.value || state.appsScriptUrl).trim();
       const res = await fetch(url, {
         method: 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, user_id: state.currentUser?.user_id || '', token: state.authToken || '', ...payload })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      try {
+        return JSON.parse(text);
+      } catch (parseErr) {
+        throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (อาจติดสิทธิ์เข้าถึงหรือยังไม่ได้อนุญาตสิทธิ์ SpreadsheetApp ใน Code.gs)');
+      }
     }
 
     // ==================== AUTH ====================
+    function showLoginError(title, detail = '') {
+      const box = document.getElementById('loginErrorBox');
+      if (box) {
+        box.innerHTML = `<div class="font-bold">${escapeHtml(title)}</div>${detail ? `<div class="text-[11px] text-rose-700 break-words">${escapeHtml(detail)}</div>` : ''}`;
+        box.classList.remove('hidden');
+      }
+      showToast(title, 'error');
+    }
+
     async function performLogin(username, password) {
       const btn = document.getElementById('btnLoginSubmit');
+      const errBox = document.getElementById('loginErrorBox');
+      if (errBox) errBox.classList.add('hidden');
       if (btn) { btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบและโหลดข้อมูล...'; }
+      let boot = null;
       try {
         const res = await callAppsScript('login', { username: String(username || '').trim(), password });
-        if (!res.ok) { showToast(res.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 'error'); return; }
+        if (!res.ok) { showLoginError(res.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return; }
         state.currentUser = res.user;
         state.authToken = res.token;
-        const boot = await callAppsScript('bootstrap');
-        if (!boot.ok) { showToast(boot.error || 'โหลดข้อมูลจากฐานข้อมูลไม่สำเร็จ', 'error'); return; }
+        boot = await callAppsScript('bootstrap');
+        if (!boot.ok) { showLoginError(boot.error || 'โหลดข้อมูลจากฐานข้อมูลไม่สำเร็จ'); return; }
         state.db = {
           users: boot.users || [],
           students: boot.students || [],
@@ -1154,11 +1230,20 @@
           gradebook_scores: boot.gradebook_scores || [],
           academic_years: boot.academic_years || []
         };
-        enterApp();
       } catch (err) {
-        showToast('เชื่อมต่อฐานข้อมูล Google Apps Script ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือการ Deploy Code.gs', 'error');
+        showLoginError(
+          'เชื่อมต่อฐานข้อมูล Google Apps Script ไม่สำเร็จ',
+          `สาเหตุ: ${err?.message || err} (หากเปิดบน GitHub Pages กรุณาตรวจว่า Deploy Code.gs ตั้งสิทธิ์เป็น "ทุกคน / Anyone" และได้กดรัน setupDatabase เพื่ออนุญาตสิทธิ์ SpreadsheetApp แล้ว)`
+        );
+        return;
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; }
+      }
+      try {
+        enterApp();
+      } catch (uiErr) {
+        console.error('enterApp error:', uiErr);
+        showLoginError('เข้าสู่ระบบสำเร็จแต่แสดงผลหน้าจอขัดข้อง', String(uiErr?.message || uiErr));
       }
     }
 
@@ -3022,6 +3107,21 @@
       wireCornerDragging();
 
       document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); performLogin(document.getElementById('loginUsername').value, document.getElementById('loginPassword').value); });
+      document.getElementById('btnLoginTestConn')?.addEventListener('click', async () => {
+        const b = document.getElementById('btnLoginTestConn');
+        const errBox = document.getElementById('loginErrorBox');
+        if (errBox) errBox.classList.add('hidden');
+        b.disabled = true; b.textContent = 'กำลังทดสอบ...';
+        try {
+          const res = await callAppsScript('ping');
+          if (res.ok) showToast(res.message || 'เชื่อมต่อ Google Apps Script สำเร็จ', 'success');
+          else showLoginError('Apps Script ตอบกลับผิดพลาด', res.error || JSON.stringify(res));
+        } catch (err) {
+          showLoginError('ทดสอบเชื่อมต่อ POST ไม่สำเร็จ', String(err?.message || err));
+        } finally {
+          b.disabled = false; b.textContent = 'ทดสอบเชื่อมต่อ';
+        }
+      });
       document.getElementById('btnLogout').addEventListener('click', () => {
         state.currentUser = null;
         state.authToken = null;
@@ -3291,6 +3391,270 @@
         const idx = origId ? state.db.students.findIndex((x) => x.student_id === origId) : state.db.students.findIndex((x) => x.student_id === st.student_id);
         if (idx >= 0) state.db.students[idx] = st; else state.db.students.push(st);
         resetStuForm(); populateScanRoomDropdown(); renderAdminConsole(); showToast(`บันทึกนักเรียน ${st.student_id} แล้ว`, 'success');
+      });
+
+      // ==================== BULK IMPORT STUDENTS (CSV / EXCEL) ====================
+      let pendingStudentImports = [];
+
+      function normalizeGradeValue(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const m = s.match(/([1-6])/);
+        if (m) return `ป.${m[1]}`;
+        return s;
+      }
+
+      function normalizeRoomValue(rawGrade, rawRoom) {
+        const g = normalizeGradeValue(rawGrade);
+        const r = String(rawRoom || '').trim();
+        if (!r) return g ? `${g}/1` : '';
+        if (/^ป\.[1-6]\/\d+$/.test(r)) return r;
+        const mFull = r.match(/([1-6])\s*\/\s*(\d+)/);
+        if (mFull) return `ป.${mFull[1]}/${mFull[2]}`;
+        const numOnly = r.replace(/^\/+/, '').replace(/[^\d]/g, '');
+        if (g && numOnly) return `${g}/${numOnly}`;
+        return g ? `${g}/${r.replace(/^\/+/, '')}` : r;
+      }
+
+      function parseCsvTextToMatrix(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [], cell = '', inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i], nxt = clean[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && nxt === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+            else if (ch === '\r' && nxt === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+            else cell += ch;
+          }
+        }
+        if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
+        return rows.filter((r) => r.some((v) => String(v || '').trim() !== ''));
+      }
+
+      function mapStudentImportMatrix(matrix) {
+        if (!matrix || matrix.length < 2) return [];
+        const headers = matrix[0].map((h) => String(h || '').trim().toLowerCase());
+        const findCol = (aliases, fallbackIdx) => {
+          const idx = headers.findIndex((h) => aliases.some((a) => h === a || h.includes(a)));
+          return idx >= 0 ? idx : fallbackIdx;
+        };
+        const cId = findCol(['student_id', 'รหัสนักเรียน', 'รหัสประจำตัว', 'รหัส 6 หลัก', 'รหัส'], 0);
+        const cPre = findCol(['prefix', 'คำนำหน้า'], 1);
+        const cFirst = findCol(['first_name', 'firstname', 'ชื่อจริง', 'ชื่อ'], 2);
+        const cLast = findCol(['last_name', 'lastname', 'นามสกุล'], 3);
+        const cGrade = findCol(['grade', 'ระดับชั้น', 'ชั้น'], 4);
+        const cRoom = findCol(['room_no', 'room', 'ห้องเรียน', 'ห้อง'], 5);
+
+        const existingSet = new Set((state.db.students || []).map((s) => String(s.student_id).padStart(6, '0')));
+        const seenInFile = new Set();
+        const parsed = [];
+
+        for (let i = 1; i < matrix.length; i++) {
+          const row = matrix[i] || [];
+          if (!row.some((v) => String(v || '').trim() !== '')) continue;
+          const rawId = String(row[cId] ?? '').trim();
+          const digits = rawId.replace(/\D/g, '');
+          const prefix = String(row[cPre] ?? '').trim() || 'ด.ช.';
+          const first_name = String(row[cFirst] ?? '').trim();
+          const last_name = String(row[cLast] ?? '').trim();
+          let grade = normalizeGradeValue(row[cGrade]);
+          const room = normalizeRoomValue(grade, row[cRoom]);
+          if (!grade && room.includes('/')) grade = room.split('/')[0];
+
+          const errors = [];
+          if (!digits) errors.push('ไม่มีรหัสนักเรียน');
+          else if (digits.length > 6) errors.push('รหัสเกิน 6 หลัก');
+          if (!first_name) errors.push('ไม่มีชื่อ');
+          if (!last_name) errors.push('ไม่มีนามสกุล');
+          if (!grade || !/^ป\.[1-6]$/.test(grade)) errors.push('ระดับชั้นไม่ถูกต้อง (ต้องเป็น ป.1–ป.6)');
+
+          const student_id = digits ? digits.padStart(6, '0') : rawId;
+          let status = 'new';
+          if (errors.length) status = 'error';
+          else if (seenInFile.has(student_id)) status = 'duplicate';
+          else if (existingSet.has(student_id)) status = 'update';
+          if (!errors.length) seenInFile.add(student_id);
+
+          parsed.push({
+            rowNum: i + 1,
+            student_id,
+            prefix,
+            first_name,
+            last_name,
+            grade,
+            room,
+            status,
+            errorText: errors.join(', ')
+          });
+        }
+        return parsed;
+      }
+
+      function renderStudentImportPreview(records) {
+        const box = document.getElementById('studentImportPreviewBox');
+        const sumEl = document.getElementById('studentImportSummary');
+        const tbody = document.getElementById('studentImportPreviewTbody');
+        const confirmBtn = document.getElementById('btnConfirmStudentImport');
+        if (!box || !sumEl || !tbody || !confirmBtn) return;
+
+        const validRows = records.filter((r) => r.status === 'new' || r.status === 'update');
+        const newCnt = records.filter((r) => r.status === 'new').length;
+        const updCnt = records.filter((r) => r.status === 'update').length;
+        const errCnt = records.filter((r) => r.status === 'error' || r.status === 'duplicate').length;
+
+        pendingStudentImports = validRows;
+        sumEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">พบทั้งหมด ${records.length} แถว</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">เพิ่มใหม่ ${newCnt} คน</span>
+          ${updCnt ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">อัปเดตเดิม ${updCnt} คน</span>` : ''}
+          ${errCnt ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold">ข้าม/ผิดพลาด ${errCnt} แถว</span>` : ''}
+        `;
+        confirmBtn.disabled = validRows.length === 0;
+        confirmBtn.textContent = validRows.length ? `ยืนยันนำเข้า ${validRows.length} คน ลงฐานข้อมูล` : 'ไม่มีข้อมูลที่นำเข้าได้';
+
+        const previewSlice = records.slice(0, 60);
+        tbody.innerHTML = previewSlice.map((r) => {
+          const badge = r.status === 'new'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">เพิ่มใหม่</span>'
+            : r.status === 'update'
+              ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">อัปเดตเดิม</span>'
+              : r.status === 'duplicate'
+                ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">รหัสซ้ำในไฟล์</span>'
+                : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">${escapeHtml(r.errorText)}</span>`;
+          return `<tr class="${r.status === 'error' ? 'bg-rose-50/60' : ''}">
+            <td class="py-1.5 px-2.5 text-slate-500">${r.rowNum}</td>
+            <td class="py-1.5 px-2.5 font-mono font-bold text-[#0F2D59]">${escapeHtml(r.student_id)}</td>
+            <td class="py-1.5 px-2.5">${escapeHtml(r.prefix)}</td>
+            <td class="py-1.5 px-2.5">${escapeHtml(r.first_name)} ${escapeHtml(r.last_name)}</td>
+            <td class="py-1.5 px-2.5">${escapeHtml(r.room)}</td>
+            <td class="py-1.5 px-2.5">${badge}</td>
+          </tr>`;
+        }).join('') + (records.length > 60 ? `<tr><td colspan="6" class="py-2 px-2.5 text-center text-slate-400">... และอีก ${records.length - 60} แถว (จะถูกนำเข้าทั้งหมดเมื่อกดยืนยัน)</td></tr>` : '');
+
+        box.classList.remove('hidden');
+      }
+
+      document.getElementById('btnDownloadStudentCsvTemplate')?.addEventListener('click', () => {
+        const sampleRows = [
+          ['student_id', 'prefix', 'first_name', 'last_name', 'grade', 'room_no'],
+          ['030001', 'ด.ช.', 'ภูมิใจ', 'รักเรียน', 'ป.3', '1'],
+          ['030002', 'ด.ญ.', 'กานดา', 'ใจดี', 'ป.3', '1'],
+          ['030005', 'ด.ช.', 'ณัฐพล', 'เก่งกล้า', 'ป.3', '2']
+        ];
+        const csv = '\uFEFF' + sampleRows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = 'แบบฟอร์มนำเข้านักเรียน_MAC.csv'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลดแบบฟอร์ม CSV เรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('btnDownloadStudentXlsxTemplate')?.addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          showToast('กำลังใช้แบบฟอร์ม CSV แทน (ไม่พบไลบรารี Excel)', 'warning');
+          document.getElementById('btnDownloadStudentCsvTemplate')?.click();
+          return;
+        }
+        const aoa = [
+          ['student_id', 'prefix', 'first_name', 'last_name', 'grade', 'room_no'],
+          ['030001', 'ด.ช.', 'ภูมิใจ', 'รักเรียน', 'ป.3', '1'],
+          ['030002', 'ด.ญ.', 'กานดา', 'ใจดี', 'ป.3', '1'],
+          ['030005', 'ด.ช.', 'ณัฐพล', 'เก่งกล้า', 'ป.3', '2']
+        ];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        // Force student_id column cells to text type so Excel keeps leading zeros
+        for (let r = 1; r <= 3; r++) {
+          const cellRef = XLSX.utils.encode_cell({ r, c: 0 });
+          if (ws[cellRef]) { ws[cellRef].t = 's'; ws[cellRef].z = '@'; }
+        }
+        ws['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 10 }, { wch: 10 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Students_Import');
+        XLSX.writeFile(wb, 'แบบฟอร์มนำเข้านักเรียน_MAC.xlsx');
+        showToast('ดาวน์โหลดแบบฟอร์ม Excel (.xlsx) เรียบร้อยแล้ว', 'success');
+      });
+
+      document.getElementById('adminStudentImportFile')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          let matrix = [];
+          const ext = file.name.split('.').pop().toLowerCase();
+          if (ext === 'csv') {
+            const text = await file.text();
+            matrix = parseCsvTextToMatrix(text);
+          } else {
+            if (typeof XLSX === 'undefined') {
+              showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาบันทึกเป็น .csv แล้วอัปโหลดใหม่', 'error');
+              return;
+            }
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array', raw: false });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          }
+          const records = mapStudentImportMatrix(matrix);
+          if (!records.length) {
+            showToast('ไม่พบข้อมูลนักเรียนในไฟล์ที่อัปโหลด กรุณาตรวจสอบหัวคอลัมน์ตามแบบฟอร์ม', 'warning');
+            return;
+          }
+          renderStudentImportPreview(records);
+        } catch (err) {
+          showToast('อ่านไฟล์ไม่สำเร็จ: ' + (err?.message || err), 'error');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('btnCancelStudentImport')?.addEventListener('click', () => {
+        pendingStudentImports = [];
+        document.getElementById('studentImportPreviewBox')?.classList.add('hidden');
+      });
+
+      document.getElementById('btnConfirmStudentImport')?.addEventListener('click', async () => {
+        if (!pendingStudentImports.length) return;
+        const btn = document.getElementById('btnConfirmStudentImport');
+        btn.disabled = true;
+        btn.textContent = `กำลังนำเข้า ${pendingStudentImports.length} คน...`;
+        try {
+          const payloadList = pendingStudentImports.map((r) => ({
+            student_id: r.student_id,
+            prefix: r.prefix,
+            first_name: r.first_name,
+            last_name: r.last_name,
+            grade: r.grade,
+            room: r.room
+          }));
+          if (state.mode === 'live') {
+            const res = await callAppsScript('save_students_batch', { students: payloadList });
+            if (!res.ok) {
+              showToast(res.error || 'นำเข้าข้อมูลไม่สำเร็จ (กรุณาอัปเดต Code.gs เวอร์ชันล่าสุด)', 'error');
+              return;
+            }
+          }
+          payloadList.forEach((st) => {
+            const idx = state.db.students.findIndex((x) => x.student_id === st.student_id);
+            if (idx >= 0) state.db.students[idx] = st;
+            else state.db.students.push(st);
+          });
+          pendingStudentImports = [];
+          document.getElementById('studentImportPreviewBox')?.classList.add('hidden');
+          populateScanRoomDropdown();
+          renderAdminConsole();
+          showToast(`นำเข้าข้อมูลนักเรียน ${payloadList.length} คน ลงฐานข้อมูลเรียบร้อยแล้ว`, 'success');
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดระหว่างนำเข้า: ' + (err?.message || err), 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ยืนยันนำเข้าลงฐานข้อมูล';
+        }
       });
 
       const resetSubForm = () => {
